@@ -39,7 +39,7 @@ public final class ChristmasSnow {
         var buffers=mc.renderBuffers().bufferSource();
         var type=RenderType.entityTranslucent(SNOW);
         var vertices=buffers.getBuffer(type);
-        double time=world.getGameTime()+event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        double time=world.getGameTime()+event.getPartialTick().getGameTimeDeltaPartialTick(false).getGameTimeDeltaPartialTick(false);
         var pos=new BlockPos.MutableBlockPos();
         boolean roof=world.dimensionType().hasCeiling();
         for(int i=0;i<1800;i++) {

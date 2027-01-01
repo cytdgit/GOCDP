@@ -95,7 +95,7 @@ public final class RitualCameraClient {
             anchor.setInvisible(true);
             anchor.setNoGravity(true);
         }
-        float partial = mc.isPaused() ? 0 : event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partial = mc.isPaused() ? 0 : event.getPartialTick().getGameTimeDeltaPartialTick(false).getGameTimeDeltaPartialTick(false);
         RitualCameraReturn.Frame pose = frame(partial);
         anchor.moveTo(pose.x(), pose.y(), pose.z(), pose.yaw(), pose.pitch());
         anchor.setOldPosAndRot();
@@ -111,7 +111,7 @@ public final class RitualCameraClient {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void angles(ViewportEvent.ComputeCameraAngles event) {
         if (!active() || anchor == null) return;
-        float partial = Minecraft.getInstance().isPaused() ? 0 : (float) event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partial = Minecraft.getInstance().isPaused() ? 0 : (float) event.getPartialTick().getGameTimeDeltaPartialTick(false).getGameTimeDeltaPartialTick(false);
         RitualCameraReturn.Frame pose = frame(partial);
         event.setYaw(pose.yaw()); event.setPitch(pose.pitch()); event.setRoll(0);
     }

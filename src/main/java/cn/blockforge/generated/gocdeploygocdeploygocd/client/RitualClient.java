@@ -532,7 +532,7 @@ public final class RitualClient {
         // 镜头事件独立于GUI，不读取hideGui，F1不会禁用或重置震荡。
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
-        float partial = mc.isPaused() ? 0 : (float) event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partial = mc.isPaused() ? 0 : (float) event.getPartialTick().getGameTimeDeltaPartialTick(false).getGameTimeDeltaPartialTick(false);
         if (RitualConfig.REST_MODE.get()==2) return;
         float gentle = 0;
         // 多场仪式只取最大强度，不能叠成剧烈晃动；纯相机角度，不更改玩家朝向。

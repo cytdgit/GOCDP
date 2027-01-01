@@ -88,7 +88,7 @@ public final class NukeBlock extends BaseEntityBlock {
                 level.setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
             }
         }
-        return super.playerWillDestroy(level, pos, state, player);
+        return return super.playerWillDestroy(level, pos, state, player);
     }
     @Override public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
