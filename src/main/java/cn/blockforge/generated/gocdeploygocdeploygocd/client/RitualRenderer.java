@@ -96,7 +96,8 @@ public final class RitualRenderer {
         modelView.pushMatrix();
         try {
             RenderSystem.setProjectionMatrix(WORLD_FRAME.projection(), WORLD_FRAME.sorting());
-            WORLD_FRAME.restoreModelView(modelView);
+            PoseStack _mv2 = new PoseStack(); _mv2.mulPose(new org.joml.Matrix4f(modelView));
+            WORLD_FRAME.restoreModelView(_mv2);
             RenderSystem.applyModelViewMatrix();
             renderScenes(event, mc, WORLD_FRAME.pose(), true);
         } finally {
