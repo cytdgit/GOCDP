@@ -1,4 +1,4 @@
-name: Auto Migrate Build v6
+name: Auto Migrate Build v7
 
 on:
   workflow_dispatch:
@@ -14,74 +14,78 @@ jobs:
         with:
           ref: 1.21.1-neoforge
 
-      - name: Clean headers and fix RitualBuffers
+      - name: Fix RitualBuffers duplicate and EmissiveVertices
         run: |
           python3 - <<'PY'
           import pathlib, re
 
-          root = pathlib.Path("src/main/java")
-
-          # 1. 重新整理所有 Java 文件的 package 和 import
-          for p in root.rglob("*.java"):
-              s = p.read_text(encoding="utf-8", errors="ignore")
-              m_pkg = re.search(r'package\s+([\w.]+)\s*;', s)
-              pkg = f"package {m_pkg.group(1)};" if m_pkg else ""
-              imports = re.findall(r'import\s+(?:static\s+)?[\w.*]+\s*;', s)
-              imports = sorted(set(imports))
-              body = re.sub(r'package\s+[\w.]+\s*;', '', s)
-              body = re.sub(r'import\s+(?:static\s+)?[\w.*]+\s*;', '', body)
-              body = body.lstrip()
-              new_s = pkg + "\n\n" + "\n".join(imports) + "\n\n" + body
-              if new_s != s:
-                  p.write_text(new_s, encoding="utf-8")
-                  print("Cleaned header:", p)
-
-          # 2. 修复 RitualBuffers.java
-          p = root / "cn/blockforge/generated/gocdeploygocdeploygocd/client/RitualBuffers.java"
+          p = pathlib.Path("src/main/java/cn/blockforge/generated/gocdeploygocdeploygocd/client/RitualBuffers.java")
           if p.exists():
               s = p.read_text(encoding="utf-8")
-              s = re.sub(r'\.normal\s*\(', '.setNormal(', s)
-              s = re.sub(r'\.overlayCoords\s*\(', '.setOverlay(', s)
-              s = re.sub(r'\.uv2\s*\(', '.setLight(', s)
-              s = re.sub(r'\.uv\s*\(', '.setUv(', s)
 
-              # 去重 EmissiveVertices 里的重复方法
-              for method in ["setNormal", "setUv1", "setUv2", "setOverlay", "setLight"]:
-                  pat = rf'@Override\s+public\s+VertexConsumer\s+{method}\s*\([^)]*\)\s*\{{[^{{}}]*\}}'
-                  matches = list(re.finditer(pat, s))
-                  if len(matches) > 1:
-                      for mm in reversed(matches[1:]):
-                          s = s[:mm.start()] + s[mm.end():]
+              # 1. 删除底部重复的 class RitualBuffers
+              matches = list(re.finditer(r'(?m)^(?:\s*)(?:public\s+)?final\s+class\s+RitualBuffers\b', s))
+              if len(matches) > 1:
+                  s = s[:matches[1].start()].rstrip() + "\n"
+                  print("Removed duplicate class RitualBuffers")
 
-              # 补齐缺少的方法
-              m = re.search(r'private\s+static\s+final\s+class\s+EmissiveVertices\s+implements\s+VertexConsumer\s*\{', s)
+              # 2. 给 EmissiveVertices 补齐缺少的 VertexConsumer 方法
+              m = re.search(r'class\s+EmissiveVertices\s+implements\s+VertexConsumer\s*\{', s)
               if m:
-                  insert_at = m.end()
-                  needed = [
-                      ("setUv1(int u, int v)", "return this;"),
-                      ("setUv2(int u, int v)", "return this;"),
-                      ("setOverlay(int packedOverlay)", "return this;"),
-                      ("setLight(int packedLight)", "return this;"),
-                      ("setNormal(float x, float y, float z)", "return this;"),
-                  ]
-                  add_code = ""
-                  for sig, code in needed:
-                      if sig.split("(")[0] + "(" not in s:
-                          add_code += f"\n        @Override public VertexConsumer {sig} {{ {code} }}"
-                  if add_code:
-                      s = s[:insert_at] + add_code + s[insert_at:]
+                  start = m.end()
+                  depth = 1
+                  i = start
+                  while i < len(s) and depth > 0:
+                      if s[i] == '{': depth += 1
+                      elif s[i] == '}': depth -= 1
+                      i += 1
+                  class_body = s[start:i-1]
+
+                  needed = {
+                      'setUv': r'\bsetUv\s*\(\s*float\b',
+                      'setUv1': r'\bsetUv1\s*\(\s*int\b',
+                      'setUv2': r'\bsetUv2\s*\(\s*int\b',
+                      'setOverlay': r'\bsetOverlay\s*\(\s*int\b',
+                      'setLight': r'\bsetLight\s*\(\s*int\b',
+                      'setNormal': r'\bsetNormal\s*\(\s*float\b',
+                      'setColor4': r'\bsetColor\s*\(\s*int\s*,\s*int\s*,\s*int\s*,\s*int\b',
+                      'setColor1': r'\bsetColor\s*\(\s*int\s*\)',
+                      'addVertex': r'\baddVertex\s*\(\s*float\b',
+                  }
+                  add = ""
+                  if not re.search(needed['setUv'], class_body):
+                      add += "\n        @Override public VertexConsumer setUv(float u, float v) { return this; }"
+                  if not re.search(needed['setUv1'], class_body):
+                      add += "\n        @Override public VertexConsumer setUv1(int u, int v) { return this; }"
+                  if not re.search(needed['setUv2'], class_body):
+                      add += "\n        @Override public VertexConsumer setUv2(int u, int v) { return this; }"
+                  if not re.search(needed['setOverlay'], class_body):
+                      add += "\n        @Override public VertexConsumer setOverlay(int packedOverlay) { return this; }"
+                  if not re.search(needed['setLight'], class_body):
+                      add += "\n        @Override public VertexConsumer setLight(int packedLight) { return this; }"
+                  if not re.search(needed['setNormal'], class_body):
+                      add += "\n        @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }"
+                  if not re.search(needed['setColor4'], class_body):
+                      add += "\n        @Override public VertexConsumer setColor(int r, int g, int b, int a) { return this; }"
+                  if not re.search(needed['setColor1'], class_body):
+                      add += "\n        @Override public VertexConsumer setColor(int color) { return this; }"
+                  if not re.search(needed['addVertex'], class_body):
+                      add += "\n        @Override public VertexConsumer addVertex(float x, float y, float z) { return this; }"
+
+                  if add:
+                      s = s[:start] + add + s[start:]
+                      print("Added missing VertexConsumer methods to EmissiveVertices")
 
               p.write_text(s, encoding="utf-8")
-              print("Fixed RitualBuffers.java")
           PY
 
-      - name: Commit fixes
+      - name: Commit fix
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/main/java
           if ! git diff --cached --quiet; then
-            git commit -m "Clean headers and fix RitualBuffers"
+            git commit -m "Fix RitualBuffers duplicate class and EmissiveVertices"
             git push
           else
             echo "No changes"
