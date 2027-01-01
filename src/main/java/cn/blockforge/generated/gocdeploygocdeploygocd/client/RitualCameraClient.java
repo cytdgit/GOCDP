@@ -95,7 +95,7 @@ public final class RitualCameraClient {
             anchor.setInvisible(true);
             anchor.setNoGravity(true);
         }
-        float partial = mc.isPaused() ? 0 : event.getPartialTick();
+        float partial = mc.isPaused() ? 0 : event.getPartialTick().getGameTimeDeltaPartialTick(false);
         RitualCameraReturn.Frame pose = frame(partial);
         anchor.moveTo(pose.x(), pose.y(), pose.z(), pose.yaw(), pose.pitch());
         anchor.setOldPosAndRot();
