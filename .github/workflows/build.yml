@@ -1,4 +1,4 @@
-name: Auto Migrate Build v2
+name: Auto Migrate Build v3
 
 on:
   workflow_dispatch:
@@ -14,90 +14,17 @@ jobs:
         with:
           ref: 1.21.1-neoforge
 
-      - name: Auto patch v2 for NeoForge 1.21.1
+      - name: Auto patch v3 for NeoForge 1.21.1
         run: |
           python3 - <<'PY'
           import pathlib, re
 
-          base = pathlib.Path("src/main/java/cn/blockforge/generated/gocdeploygocdeploygocd")
+          root = pathlib.Path("src/main/java")
+          base = root / "cn/blockforge/generated/gocdeploygocdeploygocd"
           compat = base / "compat"
           compat.mkdir(parents=True, exist_ok=True)
 
-          # 1. 重写兼容层，修复上一版的小错误
-          (compat / "NetworkDirection.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
-          public enum NetworkDirection {
-              PLAY_TO_SERVER, PLAY_TO_CLIENT, LOGIN_TO_SERVER, LOGIN_TO_CLIENT
-          }
-          """)
-
-          (compat / "NetworkEvent.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
-          import net.minecraft.server.level.ServerPlayer;
-          import net.neoforged.neoforge.network.handling.IPayloadContext;
-          public class NetworkEvent {
-              public static class Context {
-                  private final IPayloadContext ctx;
-                  private final NetworkDirection direction;
-                  public Context(IPayloadContext ctx, NetworkDirection direction) {
-                      this.ctx = ctx; this.direction = direction;
-                  }
-                  public void enqueueWork(Runnable runnable) { ctx.enqueueWork(runnable); }
-                  public void setPacketHandled(boolean handled) {}
-                  public NetworkDirection getDirection() { return direction; }
-                  public ServerPlayer getSender() {
-                      return ctx.player() instanceof ServerPlayer p ? p : null;
-                  }
-              }
-          }
-          """)
-
-          (compat / "PacketDistributor.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
-          import java.util.function.Supplier;
-          import net.minecraft.resources.ResourceKey;
-          import net.minecraft.server.MinecraftServer;
-          import net.minecraft.server.level.ServerPlayer;
-          import net.minecraft.world.level.Level;
-          import net.neoforged.neoforge.server.ServerLifecycleHooks;
-
-          public class PacketDistributor {
-              public interface PacketTarget {
-                  void send(SimpleChannel channel, Object msg);
-              }
-              public static final TargetWithPlayer PLAYER = new TargetWithPlayer();
-              public static final TargetWithDimension DIMENSION = new TargetWithDimension();
-              public static final TargetNoArg ALL = new TargetNoArg(0);
-              public static final TargetNoArg SERVER = new TargetNoArg(1);
-
-              public static class TargetWithPlayer {
-                  public PacketTarget with(Supplier<ServerPlayer> player) {
-                      return (ch, msg) -> { ServerPlayer p = player.get(); if (p != null) ch.sendToPlayer(p, msg); };
-                  }
-              }
-              public static class TargetWithDimension {
-                  public PacketTarget with(Supplier<ResourceKey<Level>> dim) {
-                      return (ch, msg) -> ch.sendToDimension(dim.get(), msg);
-                  }
-              }
-              public static class TargetNoArg {
-                  private final int mode;
-                  public TargetNoArg(int mode) { this.mode = mode; }
-                  public PacketTarget noArg() {
-                      return (ch, msg) -> { if (mode == 0) ch.sendToAll(msg); else ch.sendToServer(msg); };
-                  }
-              }
-          }
-          """)
-
-          (compat / "NetworkRegistry.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
-          import java.util.function.Predicate;
-          import java.util.function.Supplier;
-          import net.minecraft.resources.ResourceLocation;
-          public class NetworkRegistry {
-              public static SimpleChannel newSimpleChannel(ResourceLocation name, Supplier<String> version, Predicate<String> clientAccepted, Predicate<String> serverAccepted) {
-                  return new SimpleChannel();
-              }
-          }
-          """)
-
+          # 1. 修正网络兼容层：恢复 BiConsumer decoder（匹配旧版 IMessage::decode）
           (compat / "SimpleChannel.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
           import java.util.*;
           import java.util.function.*;
@@ -118,12 +45,20 @@ jobs:
                   public final int id;
                   public final Class<?> clazz;
                   public final BiConsumer<Object, FriendlyByteBuf> encoder;
-                  public final Function<FriendlyByteBuf, Object> decoder;
+                  public final BiConsumer<Object, FriendlyByteBuf> decoder;
                   public final BiConsumer<Object, Supplier<NetworkEvent.Context>> handler;
-                  public Registered(int id, Class<?> clazz, BiConsumer<Object, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, Object> decoder, BiConsumer<Object, Supplier<NetworkEvent.Context>> handler) {
+                  public Registered(int id, Class<?> clazz, BiConsumer<Object, FriendlyByteBuf> encoder, BiConsumer<Object, FriendlyByteBuf> decoder, BiConsumer<Object, Supplier<NetworkEvent.Context>> handler) {
                       this.id = id; this.clazz = clazz; this.encoder = encoder; this.decoder = decoder; this.handler = handler;
                   }
-                  public Object decode(FriendlyByteBuf buf) { return decoder.apply(buf); }
+                  public Object decode(FriendlyByteBuf buf) {
+                      try {
+                          Object msg = clazz.getDeclaredConstructor().newInstance();
+                          decoder.accept(msg, buf);
+                          return msg;
+                      } catch (Exception e) {
+                          throw new RuntimeException("Decode failed for " + clazz, e);
+                      }
+                  }
               }
 
               public SimpleChannel() {
@@ -132,17 +67,17 @@ jobs:
               }
 
               @SuppressWarnings("unchecked")
-              public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, MSG> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler) {
+              public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, BiConsumer<MSG, FriendlyByteBuf> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler) {
                   Registered r = new Registered(id, clazz,
                       (msg, buf) -> encoder.accept((MSG) msg, buf),
-                      buf -> decoder.apply(buf),
+                      (msg, buf) -> decoder.accept((MSG) msg, buf),
                       (msg, ctx) -> handler.accept((MSG) msg, ctx));
                   messages.put(id, r);
                   classMessages.put(clazz, r);
                   return this;
               }
 
-              public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, MSG> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler, Optional<NetworkDirection> direction) {
+              public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, BiConsumer<MSG, FriendlyByteBuf> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler, Optional<NetworkDirection> direction) {
                   return registerMessage(id, clazz, encoder, decoder, handler);
               }
 
@@ -176,138 +111,173 @@ jobs:
           }
           """)
 
-          (compat / "ShimPayload.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
-          import net.minecraft.network.RegistryFriendlyByteBuf;
-          import net.minecraft.network.codec.StreamCodec;
-          import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-          import net.minecraft.resources.ResourceLocation;
-          import net.neoforged.neoforge.network.handling.IPayloadContext;
-
-          public record ShimPayload(CustomPacketPayload.Type<ShimPayload> type, int channelId, int msgId, Object data) implements CustomPacketPayload {
-              public static final CustomPacketPayload.Type<ShimPayload> TYPE_C2S = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("gocdeploy_gocdeploy_gocd", "shim_c2s"));
-              public static final CustomPacketPayload.Type<ShimPayload> TYPE_S2C = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("gocdeploy_gocdeploy_gocd", "shim_s2c"));
-
-              @Override
-              public CustomPacketPayload.Type<ShimPayload> type() { return type; }
-
-              public void encode(RegistryFriendlyByteBuf buf) {
-                  buf.writeVarInt(channelId);
-                  buf.writeVarInt(msgId);
-                  SimpleChannel ch = SimpleChannel.ALL_CHANNELS.get(channelId);
-                  SimpleChannel.Registered r = ch.messages.get(msgId);
-                  r.encoder.accept(data, buf);
-              }
-
-              public static ShimPayload decode(RegistryFriendlyByteBuf buf, CustomPacketPayload.Type<ShimPayload> type) {
-                  int chId = buf.readVarInt();
-                  int msgId = buf.readVarInt();
-                  SimpleChannel ch = SimpleChannel.ALL_CHANNELS.get(chId);
-                  SimpleChannel.Registered r = ch.messages.get(msgId);
-                  Object msg = r.decode(buf);
-                  return new ShimPayload(type, chId, msgId, msg);
-              }
-
-              public static final StreamCodec<RegistryFriendlyByteBuf, ShimPayload> CODEC_C2S =
-                  StreamCodec.ofMember(ShimPayload::encode, buf -> decode(buf, TYPE_C2S));
-              public static final StreamCodec<RegistryFriendlyByteBuf, ShimPayload> CODEC_S2C =
-                  StreamCodec.ofMember(ShimPayload::encode, buf -> decode(buf, TYPE_S2C));
-
-              public static void dispatch(ShimPayload payload, IPayloadContext ctx, NetworkDirection dir) {
-                  SimpleChannel ch = SimpleChannel.ALL_CHANNELS.get(payload.channelId());
-                  SimpleChannel.Registered r = ch.messages.get(payload.msgId());
-                  r.handler.accept(payload.data(), () -> new NetworkEvent.Context(ctx, dir));
-              }
-          }
-          """)
-
-          (compat / "NetworkBootstrap.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
-          import net.neoforged.bus.api.SubscribeEvent;
-          import net.neoforged.fml.common.EventBusSubscriber;
-          import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-          import net.neoforged.neoforge.network.registration.PayloadRegistrar;
-
-          @EventBusSubscriber(modid = "gocdeploy_gocdeploy_gocd")
-          public class NetworkBootstrap {
-              @SubscribeEvent
-              public static void onRegister(RegisterPayloadHandlersEvent event) {
-                  PayloadRegistrar registrar = event.registrar("1");
-                  registrar.playToServer(ShimPayload.TYPE_C2S, ShimPayload.CODEC_C2S, (p, c) -> ShimPayload.dispatch(p, c, NetworkDirection.PLAY_TO_SERVER));
-                  registrar.playToClient(ShimPayload.TYPE_S2C, ShimPayload.CODEC_S2C, (p, c) -> ShimPayload.dispatch(p, c, NetworkDirection.PLAY_TO_CLIENT));
-              }
-          }
-          """)
-
-          # 2. 全局批量修补
-          for p in pathlib.Path("src/main/java").rglob("*.java"):
+          # 2. 全局修补
+          for p in root.rglob("*.java"):
               if "/compat/" in str(p).replace("\\", "/"):
                   continue
               s = p.read_text(encoding="utf-8", errors="ignore")
               orig = s
 
-              repls = [
-                  ("net.minecraftforge.fml.event.lifecycle", "net.neoforged.fml.event.lifecycle"),
-                  ("net.minecraftforge.registries.ForgeRegistries", "net.minecraft.core.registries.BuiltInRegistries"),
-                  ("ForgeRegistries.BLOCKS", "BuiltInRegistries.BLOCK"),
-                  ("ForgeRegistries.ITEMS", "BuiltInRegistries.ITEM"),
-                  ("ForgeRegistries.BLOCK_ENTITY_TYPES", "BuiltInRegistries.BLOCK_ENTITY_TYPE"),
-                  ("ForgeRegistries.MENU_TYPES", "BuiltInRegistries.MENU"),
-                  ("net.minecraftforge.registries", "net.neoforged.neoforge.registries"),
-                  ("net.minecraftforge.common.extensions.IForgeMenuType", "net.neoforged.neoforge.common.extensions.IMenuTypeExtension"),
-                  ("net.neoforged.neoforge.network.NetworkHooks", "cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkHooks"),
-                  ("net.minecraftforge.network.NetworkHooks", "cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkHooks"),
-              ]
-              for a, b in repls:
-                  s = s.replace(a, b)
+              # 撤销上一版误改的自定义 color 方法
+              s = s.replace("RitualSatelliteStyle.setColor(", "RitualSatelliteStyle.color(")
+              for var in ["seal", "rune", "mote", "halo"]:
+                  s = s.replace(f"{var}.setColor()", f"{var}.color()")
 
-              # ResourceLocation 新写法
-              s = re.sub(r'new\s+ResourceLocation\s*\(([^,]+),\s*([^)]+)\)', r'ResourceLocation.fromNamespaceAndPath(\1, \2)', s)
+              # VertexConsumer UV 改名
+              s = re.sub(r'\.uv\s*\(', '.setUv(', s)
+              s = s.replace("DefaultVertexFormat.POSITION_COLOR_TEX", "DefaultVertexFormat.POSITION_TEX_COLOR")
+              s = s.replace(".setShaderState(POSITION_COLOR_TEX_SHADER)", "")
 
-              # 去掉旧 TickEvent.Phase 判断
-              s = re.sub(r'if\s*\(\s*event\.phase\s*!=\s*TickEvent\.Phase\.END\s*\)\s*return;', '', s)
-              s = s.replace("TickEvent.Phase.START", "true")
-              s = s.replace("TickEvent.Phase.END", "false")
-              s = re.sub(r'import\s+[^;]*TickEvent;\s*', '', s)
+              # ResourceLocation 构造
+              s = s.replace("new ResourceLocation(", "ResourceLocation.fromNamespaceAndPath(")
 
-              # 顶点 API 改名
-              s = re.sub(r'\.vertex\s*\(', '.addVertex(', s)
-              s = re.sub(r'\.color\s*\(', '.setColor(', s)
-              s = re.sub(r'\.endVertex\s*\(\s*\)', '', s)
+              # 事件改名
+              s = s.replace("RenderGuiOverlayEvent", "RenderGuiLayerEvent")
+              s = s.replace("MobSpawnEvent.FinalizeSpawn", "FinalizeSpawnEvent")
+              s = s.replace("LivingEvent.LivingTickEvent", "EntityTickEvent.Post")
+              s = s.replace("ServerTickEvent event", "ServerTickEvent.Post event")
+              s = s.replace("ClientTickEvent event", "ClientTickEvent.Post event")
 
-              # 部分简单修正
-              s = s.replace("public void saveAdditional(CompoundTag tag)", "protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries)")
-              s = s.replace("super.saveAdditional(tag);", "super.saveAdditional(tag, registries);")
-              s = s.replace("public void load(CompoundTag tag)", "public void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries)")
+              # 去掉 phase 判断
+              s = s.replace("if (event.phase == true)", "if (true)")
+              s = s.replace("if (event.phase != true || !active()) return;", "if (!active()) return;")
+              s = s.replace("event.renderTickTime", "event.getPartialTick()")
+
+              # RenderLevelStageEvent partialTick 是 DeltaTracker
+              s = s.replace("event.getPartialTick()", "event.getPartialTick().getGameTimeDeltaPartialTick(false)")
+
+              # ClipContext 歧义
+              s = re.sub(r'(new ClipContext\([^;]+?),\s*null\)', r'\1, net.minecraft.world.phys.CollisionContext.empty())', s)
+
+              # ChunkStatus 包名
+              s = s.replace("net.minecraft.world.level.chunk.ChunkStatus", "net.minecraft.world.level.chunk.status.ChunkStatus")
+
+              # 音效 Holder
+              s = s.replace("SoundEvents.GENERIC_EXPLODE,", "SoundEvents.GENERIC_EXPLODE.value(),")
+
+              # 平均 tick 时间
+              s = re.sub(r'(\w+)\.getAverageTickTime\(\)', r'(float)(java.util.Arrays.stream(\1.getTickTimes()).average().orElse(0L) / 1_000_000.0)', s)
+
+              # BlockEntity / SavedData 签名
+              s = s.replace("@Override protected void saveAdditional(CompoundTag tag)", "@Override protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries)")
+              s = s.replace("@Override public void load(CompoundTag tag)", "@Override protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries)")
               s = s.replace("super.load(tag);", "super.loadAdditional(tag, registries);")
+              s = s.replace("@Override public CompoundTag getUpdateTag()", "@Override public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries)")
+              s = s.replace("if (success) feedback.success = true;", "if (success > 0) feedback.success = true;")
+              s = s.replace("@Override public CompoundTag save(CompoundTag root)", "@Override public CompoundTag save(CompoundTag root, net.minecraft.core.HolderLookup.Provider registries)")
+
+              # NukeBlock 修补
+              s = s.replace(".noParticlesOnBreak()", "")
+              s = s.replace("public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player)", "public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player)")
+              s = s.replace("super.playerWillDestroy(level, pos, state, player);", "return super.playerWillDestroy(level, pos, state, player);")
+              s = s.replace("public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)", "protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit)")
+
+              # RegistryObject -> DeferredHolder
+              s = s.replace("import net.neoforged.neoforge.registries.RegistryObject;", "import net.neoforged.neoforge.registries.DeferredHolder;")
+              s = s.replace("RegistryObject<Block>", "DeferredHolder<Block, Block>")
+              s = s.replace("RegistryObject<NukeBlock>", "DeferredHolder<Block, NukeBlock>")
+              s = s.replace("RegistryObject<Item>", "DeferredHolder<Item, Item>")
+              s = s.replace("RegistryObject<BlockEntityType<NukeBlockEntity>>", "DeferredHolder<BlockEntityType<?>, BlockEntityType<NukeBlockEntity>>")
+              s = s.replace("RegistryObject<MenuType<NukeMenu>>", "DeferredHolder<MenuType<?>, MenuType<NukeMenu>>")
+              s = s.replace("RegistryObject<CreativeModeTab>", "DeferredHolder<CreativeModeTab, CreativeModeTab>")
+              s = s.replace("RegistryObject", "DeferredHolder")
+
+              # 自动补导入
+              def add_import(txt, imp):
+                  if f"import {imp};" in txt:
+                      return txt
+                  m = re.search(r'^package\s+[^;]+;\s*', txt, re.M)
+                  if m:
+                      return txt[:m.end()] + f"\nimport {imp};" + txt[m.end():]
+                  return f"import {imp};\n" + txt
+
+              if "ServerTickEvent" in s: s = add_import(s, "net.neoforged.neoforge.event.tick.ServerTickEvent")
+              if "ClientTickEvent" in s: s = add_import(s, "net.neoforged.neoforge.client.event.ClientTickEvent")
+              if "RenderFrameEvent" in s: s = add_import(s, "net.neoforged.neoforge.client.event.RenderFrameEvent")
+              if "FinalizeSpawnEvent" in s: s = add_import(s, "net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent")
+              if "EntityTickEvent" in s: s = add_import(s, "net.neoforged.neoforge.event.tick.EntityTickEvent")
+              if "RenderGuiLayerEvent" in s: s = add_import(s, "net.neoforged.neoforge.client.event.RenderGuiLayerEvent")
+              if "DeferredHolder" in s: s = add_import(s, "net.neoforged.neoforge.registries.DeferredHolder")
+              if "CollisionContext.empty()" in s: s = add_import(s, "net.minecraft.world.phys.CollisionContext")
+              if "ChunkStatus" in s: s = add_import(s, "net.minecraft.world.level.chunk.status.ChunkStatus")
 
               if s != orig:
                   p.write_text(s, encoding="utf-8")
                   print("Patched:", p)
 
-          # 3. 补充 NetworkHooks 兼容类
-          (compat / "NetworkHooks.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
-          import net.minecraft.core.BlockPos;
-          import net.minecraft.network.chat.Component;
-          import net.minecraft.server.level.ServerPlayer;
-          import net.minecraft.world.MenuProvider;
+          # 3. 修 NukeBlock codec
+          p = base / "NukeBlock.java"
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              if "codec()" not in s:
+                  s = s.replace("public final class NukeBlock extends BaseEntityBlock {",
+                                "public final class NukeBlock extends BaseEntityBlock {\n    @Override protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() { return simpleCodec(NukeBlock::new); }")
+                  p.write_text(s, encoding="utf-8")
 
-          public class NetworkHooks {
-              public static void openScreen(ServerPlayer player, MenuProvider provider, BlockPos pos) {
-                  player.openMenu(provider, pos);
-              }
-              public static void openScreen(ServerPlayer player, MenuProvider provider) {
-                  player.openMenu(provider);
-              }
-          }
-          """)
+          # 4. 修 ScarData computeIfAbsent
+          p = base / "ScarData.java"
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              s = s.replace("public final class ScarData extends SavedData {",
+                            "public final class ScarData extends SavedData {\n    public static final SavedData.Factory<ScarData> FACTORY = new SavedData.Factory<>(ScarData::new, ScarData::load, null);")
+              s = re.sub(r'l\.getDataStorage\(\)\.computeIfAbsent\([^;]+\);', 'l.getDataStorage().computeIfAbsent(ScarData.FACTORY, "gocdp_scars");', s)
+              p.write_text(s, encoding="utf-8")
+
+          # 5. 修 GeneratedMod 构造与配置注册
+          p = base / "GeneratedMod.java"
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              s = re.sub(r'public\s+GeneratedMod\s*\(\s*\)\s*\{', 'public GeneratedMod(net.neoforged.fml.ModContainer modContainer) {', s)
+              s = s.replace("ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, RitualConfig.COMMON);", "modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, RitualConfig.COMMON);")
+              s = s.replace("ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, RitualConfig.CLIENT);", "modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, RitualConfig.CLIENT);")
+              s = re.sub(r'net\.minecraftforge\.fml\.javafmlmod\.FMLJavaModLoadingContext\.get\(\)\.getModEventBus\(\)', 'modContainer.getEventBus()', s)
+              p.write_text(s, encoding="utf-8")
+
+          # 6. 修 RitualBuffers
+          p = base / "client/RitualBuffers.java"
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              s = s.replace("new BufferBuilder(131072)", "new com.mojang.blaze3d.vertex.ByteBufferBuilder(131072)")
+              s = s.replace("target.addVertex(positions[i][0], positions[i][1], positions[i][2])",
+                            "target.addVertex((float)positions[i][0], (float)positions[i][1], (float)positions[i][2])")
+              if "setNormal(float" not in s and "EmissiveVertices" in s:
+                  s = s.replace("private static final class EmissiveVertices implements VertexConsumer {",
+                                "private static final class EmissiveVertices implements VertexConsumer {\n        @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }\n        @Override public VertexConsumer setNormal(net.minecraft.client.renderer.block.ModelBlockRenderer.Pose pose, float x, float y, float z) { return this; }")
+              p.write_text(s, encoding="utf-8")
+
+          # 7. 修 ScarIsolation 取消事件
+          p = base / "ScarIsolation.java"
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              s = s.replace("if(e.isCancelable()&&e.getEntity() instanceof ServerPlayer p&&p.getPersistentData().contains(KEY))e.setCanceled(true);",
+                            "if(e.getEntity() instanceof ServerPlayer p && p.getPersistentData().contains(KEY)) { if (e instanceof net.neoforged.bus.api.ICancellableEvent ce) ce.setCanceled(true); }")
+              p.write_text(s, encoding="utf-8")
+
+          # 8. 修 RitualRenderer 的 Matrix4fStack
+          p = base / "client/RitualRenderer.java"
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              s = s.replace("PoseStack modelView = RenderSystem.getModelViewStack();", "org.joml.Matrix4fStack modelView = RenderSystem.getModelViewStack();")
+              s = s.replace("modelView.pushPose();", "modelView.pushMatrix();")
+              s = s.replace("modelView.popPose();", "modelView.popMatrix();")
+              p.write_text(s, encoding="utf-8")
+
+          # 9. 修 NukeClient 模型注册
+          p = base / "client/NukeClient.java"
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              s = s.replace('event.register("nuke_bbmodel", new NukeModelLoader());',
+                            'event.register(ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "nuke_bbmodel"), new NukeModelLoader());')
+              p.write_text(s, encoding="utf-8")
           PY
 
-      - name: Commit patches
+      - name: Commit patches v3
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/main/java
           if ! git diff --cached --quiet; then
-            git commit -m "Auto patch v2 for NeoForge 1.21.1"
+            git commit -m "Auto patch v3 for NeoForge 1.21.1"
             git push
           else
             echo "No changes"
