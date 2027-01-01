@@ -1,4 +1,4 @@
-name: Auto Migrate Build v5
+name: Auto Migrate Build v6
 
 on:
   workflow_dispatch:
@@ -14,26 +14,74 @@ jobs:
         with:
           ref: 1.21.1-neoforge
 
-      - name: Fix duplicate return
+      - name: Clean headers and fix RitualBuffers
         run: |
           python3 - <<'PY'
-          import pathlib
-          p = pathlib.Path("src/main/java/cn/blockforge/generated/gocdeploygocdeploygocd/NukeBlock.java")
+          import pathlib, re
+
+          root = pathlib.Path("src/main/java")
+
+          # 1. 重新整理所有 Java 文件的 package 和 import
+          for p in root.rglob("*.java"):
+              s = p.read_text(encoding="utf-8", errors="ignore")
+              m_pkg = re.search(r'package\s+([\w.]+)\s*;', s)
+              pkg = f"package {m_pkg.group(1)};" if m_pkg else ""
+              imports = re.findall(r'import\s+(?:static\s+)?[\w.*]+\s*;', s)
+              imports = sorted(set(imports))
+              body = re.sub(r'package\s+[\w.]+\s*;', '', s)
+              body = re.sub(r'import\s+(?:static\s+)?[\w.*]+\s*;', '', body)
+              body = body.lstrip()
+              new_s = pkg + "\n\n" + "\n".join(imports) + "\n\n" + body
+              if new_s != s:
+                  p.write_text(new_s, encoding="utf-8")
+                  print("Cleaned header:", p)
+
+          # 2. 修复 RitualBuffers.java
+          p = root / "cn/blockforge/generated/gocdeploygocdeploygocd/client/RitualBuffers.java"
           if p.exists():
               s = p.read_text(encoding="utf-8")
-              s = s.replace("return return super.playerWillDestroy", "return super.playerWillDestroy")
-              s = s.replace("return return ", "return ")
+              s = re.sub(r'\.normal\s*\(', '.setNormal(', s)
+              s = re.sub(r'\.overlayCoords\s*\(', '.setOverlay(', s)
+              s = re.sub(r'\.uv2\s*\(', '.setLight(', s)
+              s = re.sub(r'\.uv\s*\(', '.setUv(', s)
+
+              # 去重 EmissiveVertices 里的重复方法
+              for method in ["setNormal", "setUv1", "setUv2", "setOverlay", "setLight"]:
+                  pat = rf'@Override\s+public\s+VertexConsumer\s+{method}\s*\([^)]*\)\s*\{{[^{{}}]*\}}'
+                  matches = list(re.finditer(pat, s))
+                  if len(matches) > 1:
+                      for mm in reversed(matches[1:]):
+                          s = s[:mm.start()] + s[mm.end():]
+
+              # 补齐缺少的方法
+              m = re.search(r'private\s+static\s+final\s+class\s+EmissiveVertices\s+implements\s+VertexConsumer\s*\{', s)
+              if m:
+                  insert_at = m.end()
+                  needed = [
+                      ("setUv1(int u, int v)", "return this;"),
+                      ("setUv2(int u, int v)", "return this;"),
+                      ("setOverlay(int packedOverlay)", "return this;"),
+                      ("setLight(int packedLight)", "return this;"),
+                      ("setNormal(float x, float y, float z)", "return this;"),
+                  ]
+                  add_code = ""
+                  for sig, code in needed:
+                      if sig.split("(")[0] + "(" not in s:
+                          add_code += f"\n        @Override public VertexConsumer {sig} {{ {code} }}"
+                  if add_code:
+                      s = s[:insert_at] + add_code + s[insert_at:]
+
               p.write_text(s, encoding="utf-8")
-              print("Fixed NukeBlock.java")
+              print("Fixed RitualBuffers.java")
           PY
 
-      - name: Commit fix
+      - name: Commit fixes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/main/java
           if ! git diff --cached --quiet; then
-            git commit -m "Fix duplicate return in NukeBlock"
+            git commit -m "Clean headers and fix RitualBuffers"
             git push
           else
             echo "No changes"
