@@ -64,7 +64,7 @@ public final class ScarLife {
     public static void spawn(MobSpawnEvent.SpawnPlacementCheck event){
         if(event.getSpawnType()!=MobSpawnType.NATURAL || !(event.getLevel() instanceof ServerLevel l))return;
         BlockPos p=event.getPos();
-        if(blocked(l,p.getX()+.5,p.getZ()+.5))event.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck.Result.DENY);
+        if(blocked(l,p.getX()+.5,p.getZ()+.5))event.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
     }
     private static final String GENERATED="gocdp:check_generated_spawn";
     @SubscribeEvent public static void finalizeMob(FinalizeSpawnEvent event){
