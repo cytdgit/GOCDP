@@ -141,7 +141,7 @@ public final class NukeModelLoader implements IGeometryLoader<NukeModelLoader.Ge
                     NukeMesh.Vertex v = face.vertices.get(i);
                     quad.addVertex(p.x, p.y, p.z).setColor(255, 255, 255, 255)
                             .setUv(sprite.getU(v.u() * 16.0F / size.width), sprite.getV(v.v() * 16.0F / size.height))
-                            .setLight(0).normal(normal.x, normal.y, normal.z);
+                            .setLight(0).setNormal(normal.x, normal.y, normal.z);
                 }
             }
             return result.build(context.getRenderType(ResourceLocation.fromNamespaceAndPath("minecraft", "cutout")));
