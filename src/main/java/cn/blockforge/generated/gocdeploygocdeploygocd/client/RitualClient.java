@@ -1,25 +1,18 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
-
-
-
-
-import net.minecraft.world.phys.shapes.CollisionContext;import net.neoforged.neoforge.client.event.ClientTickEvent;import net.neoforged.fml.common.EventBusSubscriber;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
+import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConfig;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction.Point;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualNetwork;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualGrandSeal;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualTimeline;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualSequence;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualPrelude;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualFocus;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualRuneOrbits;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualFinale;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualFocus;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualGrandSeal;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualNetwork;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualPrelude;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualRuneOrbits;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualSatelliteStyle;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualSequence;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualTimeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexSorting;
@@ -40,21 +33,27 @@ import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.ParticleOptions;
-import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 

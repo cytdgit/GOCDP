@@ -1,5 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
+
+
 /** Strike age in ticks. The visual prelude does not move the server's work or isolation deadlines. */
 public final class SeaTimeline {
     public static final int FREEZE=174,ISOLATE=206,WORK=216;

@@ -1,10 +1,9 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConfig;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualPrelude;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualDissolve;
-import org.joml.Quaternionf;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction.Point;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualDissolve;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualPrelude;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -12,6 +11,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 
 /** 前奏独立批次：水平双面矢量阵面、多彩符文、星屑与拖尾，不使用白色飞行符文着色器。 */
 final class RitualPreludeRenderer {

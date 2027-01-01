@@ -1,22 +1,22 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-
-import net.neoforged.fml.common.EventBusSubscriber;import java.util.*;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.PacketDistributor;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.*;
 import net.minecraft.commands.Commands;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.*;
-import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
-import cn.blockforge.generated.gocdeploygocdeploygocd.compat.PacketDistributor;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 @EventBusSubscriber(modid=GeneratedMod.MOD_ID)
 public final class ScarData extends SavedData {

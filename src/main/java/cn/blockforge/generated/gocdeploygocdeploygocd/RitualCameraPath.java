@@ -1,5 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
+
+
 /** 服务端位置锁定与客户端逐帧镜头共用的确定性分镜。视野倍率始终沿用玩家设置。 */
 public final class RitualCameraPath {
     public static final double BORDER_MARGIN = 360;

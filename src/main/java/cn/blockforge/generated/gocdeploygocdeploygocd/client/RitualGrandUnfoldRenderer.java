@@ -1,11 +1,11 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConfig;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction.Point;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConvergence;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualDisintegration;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction.Point;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualGrandUnfold;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualFocus;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualGrandUnfold;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualTimeline;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;

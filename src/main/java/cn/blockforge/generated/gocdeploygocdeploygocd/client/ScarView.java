@@ -1,10 +1,10 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
 import cn.blockforge.generated.gocdeploygocdeploygocd.*;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.phys.Vec3;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.UUID;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
 
 final class ScarView {
     static ScarSync state;

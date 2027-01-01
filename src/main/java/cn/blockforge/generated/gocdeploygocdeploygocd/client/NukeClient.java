@@ -1,18 +1,18 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
-
-
-import net.minecraft.resources.ResourceLocation;import net.neoforged.fml.common.EventBusSubscriber;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
+import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
 import cn.blockforge.generated.gocdeploygocdeploygocd.NukeMenu;
 import cn.blockforge.generated.gocdeploygocdeploygocd.NukeNetwork;
 import cn.blockforge.generated.gocdeploygocdeploygocd.NukeRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 
 @EventBusSubscriber(modid = GeneratedMod.MOD_ID, value = Dist.CLIENT)
 public final class NukeClient {

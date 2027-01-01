@@ -1,38 +1,38 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
-
-
-import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.event.RenderFrameEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
+import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConfig;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualRelief;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConvergence;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction.Point;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualTimeline;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualSequence;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualGrandSeal;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualGrandUnfold;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualFocus;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConvergence;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualDissolve;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualFinale;
-import net.minecraft.client.Camera;
-import cn.blockforge.generated.gocdeploygocdeploygocd.client.rest.Impact;
-import net.minecraft.client.ParticleStatus;
-import org.joml.Quaternionf;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualSatelliteStyle;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualFocus;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualGrandSeal;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualGrandUnfold;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualRelief;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualSatelliteDynamics;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualSatelliteStyle;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualSequence;
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualTimeline;
+import cn.blockforge.generated.gocdeploygocdeploygocd.client.rest.Impact;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.math.Axis;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.ParticleStatus;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 
 /** 复用顶点缓冲；主阵使用图集，光柱为独立实心几何，构建符印独立贴图，八色小阵为缓存几何。 */
 @EventBusSubscriber(modid = GeneratedMod.MOD_ID, value = Dist.CLIENT)

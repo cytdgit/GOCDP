@@ -1,5 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
+
+
 /** 指令尾部特性；独立于游戏环境，严格校验，避免拼写错误被静默忽略。 */
 public record RitualOptions(boolean camera, boolean weather) {
     public static final float MIN_HEIGHT = 110;

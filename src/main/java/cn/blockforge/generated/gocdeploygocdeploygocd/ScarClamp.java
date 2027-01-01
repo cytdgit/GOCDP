@@ -1,7 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-import net.minecraft.network.FriendlyByteBuf;
 import cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkEvent;
+import net.minecraft.network.FriendlyByteBuf;
 
 public record ScarClamp(int entity,float value){
     public static java.util.function.Consumer<ScarClamp> receiver=p->{};

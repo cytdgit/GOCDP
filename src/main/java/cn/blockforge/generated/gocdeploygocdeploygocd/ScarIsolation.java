@@ -1,13 +1,13 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-
-import net.neoforged.fml.common.EventBusSubscriber;import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.*;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.player.*;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.*;
 
 /** Keep non-camera participants above the build limit. Never move them to another chunk
  * during the wait. The position and original mode survive disconnects and auto-save. */

@@ -1,19 +1,19 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConfig;
-import cn.blockforge.generated.gocdeploygocdeploygocd.Scar;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualGrandSeal;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualRelief;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualSatelliteStyle;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualTimeline;
+import cn.blockforge.generated.gocdeploygocdeploygocd.Scar;
+import cn.blockforge.generated.gocdeploygocdeploygocd.client.rest.Impact;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import org.joml.Matrix4f;
 import net.minecraft.world.phys.Vec3;
-import com.mojang.blaze3d.systems.RenderSystem;
-import cn.blockforge.generated.gocdeploygocdeploygocd.client.rest.Impact;
+import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL32C;
 import static org.lwjgl.opengl.GL11C.*;
 import static org.lwjgl.opengl.GL12C.GL_CLAMP_TO_EDGE;

@@ -1,5 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
+
+
 /** 完整仪式时钟。旧时间线仍从零起算，仅在边界统一加前奏，保持后续逐帧效果不变。 */
 public final class RitualSequence {
     public static final int PRELUDE_TICKS = 1740;

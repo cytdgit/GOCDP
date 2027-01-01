@@ -1,9 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-
-
-
-import net.neoforged.neoforge.event.tick.ServerTickEvent;import net.neoforged.fml.common.EventBusSubscriber;import com.mojang.brigadier.arguments.FloatArgumentType;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.PacketDistributor;
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -29,13 +27,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
-import cn.blockforge.generated.gocdeploygocdeploygocd.compat.PacketDistributor;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /** 服务器只维护最多16条临时事件数据；不创建实体、不生成区块、不写入存档。 */
 @EventBusSubscriber(modid = GeneratedMod.MOD_ID)

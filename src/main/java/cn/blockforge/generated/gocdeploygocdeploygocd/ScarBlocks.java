@@ -1,11 +1,10 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-
-
-import net.minecraft.core.registries.BuiltInRegistries;import net.neoforged.neoforge.registries.DeferredHolder;import java.util.*;
+import java.util.*;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.*;
@@ -15,6 +14,7 @@ import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.*;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Ordinary saved blocks only. No ticking block entities, leaf decay, falling ash or fire spread. */
 public final class ScarBlocks {

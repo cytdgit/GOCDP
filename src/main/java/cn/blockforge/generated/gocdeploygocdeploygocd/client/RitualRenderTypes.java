@@ -1,20 +1,20 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
-
-import net.neoforged.fml.common.EventBusSubscriber;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
+import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import java.io.IOException;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
-import java.io.IOException;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
 /** 深度测试开启，透明像素不写深度；保留碎片图集与构建符印，主阵由独立笔画构成。 */
 final class RitualRenderTypes extends RenderStateShard {

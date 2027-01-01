@@ -1,7 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-
-import net.neoforged.fml.common.EventBusSubscriber;import java.util.ArrayList;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.PacketDistributor;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -19,10 +19,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
-import cn.blockforge.generated.gocdeploygocdeploygocd.compat.PacketDistributor;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /** 全服至多一条运镜轨道。真实玩家跟随轨道以加载世界，画面由客户端独立逐帧平滑。 */
 @EventBusSubscriber(modid = GeneratedMod.MOD_ID)

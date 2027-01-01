@@ -1,5 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client.rest;
 
+
+
 /** Elapsed ticks since touchdown, including partial ticks. No dependence on FPS. */
 public final class Impact {
     private Impact() {}

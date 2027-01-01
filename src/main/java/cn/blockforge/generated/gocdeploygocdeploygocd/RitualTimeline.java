@@ -1,5 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
+
+
 /** 纯数值时间线，服务器与客户端共用；不产生实体或世界修改。 */
 public final class RitualTimeline {
     public static final int SATELLITE_COUNT = 8;

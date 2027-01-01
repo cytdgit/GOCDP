@@ -1,5 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
+
+
 /** 最终演出数值；震荡使用全场年龄，柱身退场只缩径，绝不变透明。 */
 public final class RitualFinale {
     public static final int SHAKE_START = RitualSequence.GRAND_START_TICK;

@@ -7,8 +7,8 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
-import static java.lang.Math.*;
 import static cn.blockforge.generated.gocdeploygocdeploygocd.ScarPattern.*;
+import static java.lang.Math.*;
 
 final class ScarLandscape {
     private ScarLandscape(){}

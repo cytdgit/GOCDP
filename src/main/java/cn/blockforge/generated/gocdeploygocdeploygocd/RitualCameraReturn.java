@@ -1,5 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
+
+
 /** 演出结束后的独立回位轨道；位置走直线，起止缓动，不再绕法阵或添加分镜。 */
 public final class RitualCameraReturn {
     public static final int START_TICK = RitualSequence.TOTAL_TICKS;

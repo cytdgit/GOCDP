@@ -1,20 +1,11 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
-
-import net.neoforged.fml.common.EventBusSubscriber;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
+import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;package cn.blockforge.generated.gocdeploygocdeploygocd.client;
-
-
-import net.neoforged.fml.common.EventBusSubscriber;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
-import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -25,11 +16,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
-import java.io.IOException;
-import java.io.UncheckedIOException;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 
 /** 阵面兼容路径使用原版材质，光柱使用独立无雾纯色材质；不反射或依赖 Oculus 内部接口。 */
 final class RitualBuffers {
@@ -147,17 +137,17 @@ final class RitualBuffers {
     private static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, path); }
 }
 
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
-import java.io.IOException;
-import java.io.UncheckedIOException;
+
+
+
+
+
+
+
+
+
+
+
 
 /** 阵面兼容路径使用原版材质，光柱使用独立无雾纯色材质；不反射或依赖 Oculus 内部接口。 */
 final class RitualBuffers {
@@ -227,11 +217,11 @@ final class RitualBuffers {
 
     /** 按四边形计算真实法线，完整提交 NEW_ENTITY，包含双面阵面、竖直光柱和倾斜符文。 */
     private static final class EmissiveVertices implements VertexConsumer {
-@Override public VertexConsumer setUv2(int u, int v) { return this; }
-@Override public VertexConsumer setOverlay(int packedOverlay) { return this; }
-@Override public VertexConsumer setLight(int packedLight) { return this; }
-@Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
-        @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
+
+
+
+
+        
         
         private final VertexConsumer target;
         private final boolean white;
@@ -268,7 +258,7 @@ final class RitualBuffers {
                 target.addVertex((float)positions[i][0], (float)positions[i][1], (float)positions[i][2])
                         .setColor(colors[i][0], colors[i][1], colors[i][2], colors[i][3]).setUv(uv[i][0], uv[i][1])
                         .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT)
-                        .normal((float) (nx / length), (float) (ny / length), (float) (nz / length));
+                        .setNormal((float) (nx / length), (float) (ny / length), (float) (nz / length));
             }
             index = 0;
         }

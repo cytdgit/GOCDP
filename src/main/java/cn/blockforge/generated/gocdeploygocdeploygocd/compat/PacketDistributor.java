@@ -1,4 +1,5 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
+
 import java.util.function.Supplier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;

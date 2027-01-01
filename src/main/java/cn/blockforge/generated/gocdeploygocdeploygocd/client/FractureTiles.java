@@ -1,7 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
-import cn.blockforge.generated.gocdeploygocdeploygocd.client.rest.SkyFracture;
 import cn.blockforge.generated.gocdeploygocdeploygocd.client.rest.SkyFracture.*;
+import cn.blockforge.generated.gocdeploygocdeploygocd.client.rest.SkyFracture;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 

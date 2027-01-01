@@ -1,19 +1,19 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkDirection;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkEvent;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkRegistry;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.SimpleChannel;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.HashSet;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkDirection;
-import cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkEvent;
-import cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkRegistry;
-import cn.blockforge.generated.gocdeploygocdeploygocd.compat.SimpleChannel;
 
 /** 只传输小型状态快照；不在网络中发送贴图或粒子。 */
 public final class RitualNetwork {

@@ -1,19 +1,18 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
-
-
-
-
-
-
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;import net.neoforged.neoforge.client.event.ClientTickEvent;import net.neoforged.bus.api.SubscribeEvent;import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.event.RenderFrameEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.*;
+import cn.blockforge.generated.gocdeploygocdeploygocd.*;
+import java.util.Random;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.*;
 import net.neoforged.bus.api.*;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
-import java.util.Random;
+import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 
 /** Opaque star sea with a shader-independent fallback. GUI pre is after hand/post-processing; F1 skips GUI entirely. */
 @EventBusSubscriber(modid=GeneratedMod.MOD_ID,value=Dist.CLIENT)

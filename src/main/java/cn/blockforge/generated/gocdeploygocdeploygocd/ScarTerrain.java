@@ -1,9 +1,10 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-
-import net.minecraft.resources.ResourceLocation;import net.minecraft.core.*;
+import java.util.*;
+import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.*;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.biome.Biome;
@@ -12,7 +13,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
-import java.util.*;
 import static java.lang.Math.*;
 
 /** Main thread only. One mutable cursor per touched chunk. No world or chunk references retained. */

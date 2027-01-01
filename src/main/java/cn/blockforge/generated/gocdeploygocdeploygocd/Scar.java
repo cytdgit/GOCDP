@@ -1,8 +1,8 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
+import java.util.UUID;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import java.util.UUID;
 import static java.lang.Math.*;
 
 /** All positions relative to the landing axis. The same finite sloping plane is used on both sides. */

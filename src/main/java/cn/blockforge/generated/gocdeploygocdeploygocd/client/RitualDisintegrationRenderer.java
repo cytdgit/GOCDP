@@ -1,8 +1,8 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
+import cn.blockforge.generated.gocdeploygocdeploygocd.RitualBlueSeal;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction.Point;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualDisintegration;
-import cn.blockforge.generated.gocdeploygocdeploygocd.RitualBlueSeal;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualSatelliteStyle;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualTimeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;

@@ -1,4 +1,5 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
+
 import java.util.*;
 import java.util.function.*;
 import net.minecraft.network.FriendlyByteBuf;

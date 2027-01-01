@@ -1,21 +1,21 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
-
-
-import net.minecraft.world.level.chunk.status.ChunkStatus;import net.minecraft.world.phys.shapes.CollisionContext;import cn.blockforge.generated.gocdeploygocdeploygocd.*;
+import cn.blockforge.generated.gocdeploygocdeploygocd.*;
 import cn.blockforge.generated.gocdeploygocdeploygocd.client.rest.*;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
+import java.util.ArrayList;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.texture.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import org.joml.Matrix4f;
-import java.util.ArrayList;
 import static cn.blockforge.generated.gocdeploygocdeploygocd.client.RitualRenderer.glowLine;
 
 /** Client-only, one bounded cache per visible scene. Coordinates relative to the strike. */

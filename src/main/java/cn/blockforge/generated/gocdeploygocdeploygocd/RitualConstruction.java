@@ -1,5 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
+
+
 /** 蓝阵部件对应的刻写轨迹，以及无需实体的确定性符文飞行路径。 */
 public final class RitualConstruction {
     private static final double TAU = Math.PI * 2;
