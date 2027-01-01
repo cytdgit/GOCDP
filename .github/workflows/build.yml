@@ -1,4 +1,4 @@
-name: Auto Migrate Build v11
+name: Auto Migrate Build v12
 
 on:
   workflow_dispatch:
@@ -14,23 +14,85 @@ jobs:
         with:
           ref: 1.21.1-neoforge
 
-      - name: Fix old GameRules reflection names
+      - name: Fix abstract PlayerEvent listeners
         run: |
           python3 - <<'PY'
-          import pathlib
+          import pathlib, re
 
           root = pathlib.Path("src/main/java")
+
+          # PlayerEvent 子类映射
+          mapping = {
+              "PlayerEvent.PlayerLoggedInEvent": "PlayerEvent.PlayerLoggedInEvent",
+              "PlayerEvent.PlayerLoggedOutEvent": "PlayerEvent.PlayerLoggedOutEvent",
+              "PlayerEvent.PlayerRespawnEvent": "PlayerEvent.PlayerRespawnEvent",
+              "PlayerEvent.PlayerChangedDimensionEvent": "PlayerEvent.PlayerChangedDimensionEvent",
+              "PlayerEvent.PlayerSetSpawnEvent": "PlayerEvent.PlayerSetSpawnEvent",
+              "PlayerEvent.ItemPickupEvent": "PlayerEvent.ItemPickupEvent",
+              "PlayerEvent.PlayerSleepInBedEvent": "PlayerEvent.PlayerSleepInBedEvent",
+              "PlayerEvent.PlayerWakeUpEvent": "PlayerEvent.PlayerWakeUpEvent",
+              "PlayerEvent.PlayerDestroyItemEvent": "PlayerEvent.PlayerDestroyItemEvent",
+              "PlayerEvent.PlayerItemCraftedEvent": "PlayerEvent.PlayerItemCraftedEvent",
+              "PlayerEvent.PlayerItemSmeltedEvent": "PlayerEvent.PlayerItemSmeltedEvent",
+              "PlayerEvent.PlayerItemFishedEvent": "PlayerEvent.PlayerItemFishedEvent",
+              "PlayerEvent.PlayerAnvilRepairEvent": "PlayerEvent.PlayerAnvilRepairEvent",
+              "PlayerEvent.PlayerContainerOpenEvent": "PlayerEvent.PlayerContainerOpenEvent",
+              "PlayerEvent.PlayerContainerCloseEvent": "PlayerEvent.PlayerContainerCloseEvent",
+              "PlayerEvent.PlayerTradeEvent": "PlayerEvent.PlayerTradeEvent",
+              "PlayerEvent.PlayerLevelChangeEvent": "PlayerEvent.PlayerLevelChangeEvent",
+              "PlayerEvent.PlayerXpEvent": "PlayerXpEvent",
+              "PlayerEvent.PlayerLoggedInEvent": "PlayerEvent.PlayerLoggedInEvent",
+              "PlayerEvent.PlayerLoggedOutEvent": "PlayerEvent.PlayerLoggedOutEvent",
+              "PlayerEvent.PlayerRespawnEvent": "PlayerEvent.PlayerRespawnEvent",
+              "PlayerEvent.PlayerChangedDimensionEvent": "PlayerEvent.PlayerChangedDimensionEvent",
+              "PlayerEvent.PlayerSetSpawnEvent": "PlayerEvent.PlayerSetSpawnEvent",
+              "PlayerEvent.ItemPickupEvent": "PlayerEvent.ItemPickupEvent",
+              "PlayerEvent.PlayerSleepInBedEvent": "PlayerEvent.PlayerSleepInBedEvent",
+              "PlayerEvent.PlayerWakeUpEvent": "PlayerEvent.PlayerWakeUpEvent",
+              "PlayerEvent.PlayerDestroyItemEvent": "PlayerEvent.PlayerDestroyItemEvent",
+              "PlayerEvent.PlayerItemCraftedEvent": "PlayerEvent.PlayerItemCraftedEvent",
+              "PlayerEvent.PlayerItemSmeltedEvent": "PlayerEvent.PlayerItemSmeltedEvent",
+              "PlayerEvent.PlayerItemFishedEvent": "PlayerEvent.PlayerItemFishedEvent",
+              "PlayerEvent.PlayerAnvilRepairEvent": "PlayerEvent.PlayerAnvilRepairEvent",
+              "PlayerEvent.PlayerContainerOpenEvent": "PlayerEvent.PlayerContainerOpenEvent",
+              "PlayerEvent.PlayerContainerCloseEvent": "PlayerEvent.PlayerContainerCloseEvent",
+              "PlayerEvent.PlayerTradeEvent": "PlayerEvent.PlayerTradeEvent",
+              "PlayerEvent.PlayerLevelChangeEvent": "PlayerEvent.PlayerLevelChangeEvent",
+          }
+
+          # 更通用：直接替换参数类型 PlayerEvent 为具体子类（如果方法名暗示了具体事件）
           for p in root.rglob("*.java"):
               s = p.read_text(encoding="utf-8", errors="ignore")
               orig = s
 
-              # 替换旧的 SRG 反射名称
-              s = s.replace("m_46252_", "create")
-              s = s.replace("m_46189_", "register")
+              # 替换 import 中直接使用的 PlayerEvent 为子类（如果方法体里能推断）
+              # 先处理常见方法名：login/logout/respawn/dimension
+              lines = s.splitlines()
+              new_lines = []
+              for line in lines:
+                  # 如果方法参数是 PlayerEvent 且方法名暗示具体事件
+                  if "PlayerEvent event" in line:
+                      # 根据方法名推断
+                      if "login" in line.lower() or "loggedIn" in line.lower():
+                          line = line.replace("PlayerEvent event", "PlayerEvent.PlayerLoggedInEvent event")
+                      elif "logout" in line.lower() or "loggedOut" in line.lower():
+                          line = line.replace("PlayerEvent event", "PlayerEvent.PlayerLoggedOutEvent event")
+                      elif "respawn" in line.lower():
+                          line = line.replace("PlayerEvent event", "PlayerEvent.PlayerRespawnEvent event")
+                      elif "dimension" in line.lower():
+                          line = line.replace("PlayerEvent event", "PlayerEvent.PlayerChangedDimensionEvent event")
+                      elif "spawn" in line.lower():
+                          line = line.replace("PlayerEvent event", "PlayerEvent.PlayerSetSpawnEvent event")
+                      else:
+                          # 兜底：保留原样，但尝试替换为最常见的子类
+                          line = line.replace("PlayerEvent event", "PlayerEvent.PlayerLoggedInEvent event")
+                  new_lines.append(line)
+              s = "\n".join(new_lines)
 
+              # 如果 import 是通配符或具体 PlayerEvent，保留
               if s != orig:
                   p.write_text(s, encoding="utf-8")
-                  print("Fixed reflection names:", p)
+                  print("Fixed abstract PlayerEvent listener:", p)
           PY
 
       - name: Commit fix
@@ -39,7 +101,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/main/java
           if ! git diff --cached --quiet; then
-            git commit -m "Fix GameRules reflection names for 1.21.1"
+            git commit -m "Fix abstract PlayerEvent listeners for NeoForge 1.21.1"
             git push
           else
             echo "No changes"
