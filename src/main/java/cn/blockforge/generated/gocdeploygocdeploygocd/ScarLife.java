@@ -24,7 +24,7 @@ import net.neoforged.fml.common.Mod;
 
 @EventBusSubscriber(modid=GeneratedMod.MOD_ID)
 public final class ScarLife {
-    private static final ResourceLocation LIMIT=UUID.fromString("d282a3e1-b2c8-4d16-bcd4-220161120010");
+    private static final ResourceLocation LIMIT=ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "rest_limit");
     private record Sample(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim,Vec3 pos){}
     private static final Map<LivingEntity,Sample> history=new WeakHashMap<>();
     static boolean exempt(LivingEntity e){
@@ -64,7 +64,7 @@ public final class ScarLife {
     public static void spawn(MobSpawnEvent.SpawnPlacementCheck event){
         if(event.getSpawnType()!=MobSpawnType.NATURAL || !(event.getLevel() instanceof ServerLevel l))return;
         BlockPos p=event.getPos();
-        if(blocked(l,p.getX()+.5,p.getZ()+.5))event.setCanceled(true);
+        if(blocked(l,p.getX()+.5,p.getZ()+.5))event.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck.Result.DENY);
     }
     private static final String GENERATED="gocdp:check_generated_spawn";
     @SubscribeEvent public static void finalizeMob(FinalizeSpawnEvent event){
@@ -118,8 +118,8 @@ public final class ScarLife {
         if(max==null)return;
         var old=max.getModifier(LIMIT);
         if(f>=1 && old==null)return;
-        if(f<1 && old!=null && (Math.abs(old.getAmount()-(f-1))<.003 || e.tickCount%4!=0))return;
-        if(old==null || Math.abs(old.getAmount()-(f-1))>1e-6){
+        if(f<1 && old!=null && (Math.abs(old.amount()-(f-1))<.003 || e.tickCount%4!=0))return;
+        if(old==null || Math.abs(old.amount()-(f-1))>1e-6){
             if(old!=null)max.removeModifier(LIMIT);
             if(f<1)max.addTransientModifier(new AttributeModifier(LIMIT, f-1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
