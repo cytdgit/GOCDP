@@ -1,4 +1,4 @@
-name: Auto Migrate Build v10
+name: Auto Migrate Build v11
 
 on:
   workflow_dispatch:
@@ -14,42 +14,32 @@ jobs:
         with:
           ref: 1.21.1-neoforge
 
-      - name: Fix old reflection names and mod metadata
+      - name: Fix old GameRules reflection names
         run: |
           python3 - <<'PY'
-          import pathlib, re, shutil
+          import pathlib
 
           root = pathlib.Path("src/main/java")
           for p in root.rglob("*.java"):
               s = p.read_text(encoding="utf-8", errors="ignore")
               orig = s
-              # 1.21.1 中 m_46252_ 已经改名 create
+
+              # 替换旧的 SRG 反射名称
               s = s.replace("m_46252_", "create")
+              s = s.replace("m_46189_", "register")
+
               if s != orig:
                   p.write_text(s, encoding="utf-8")
-                  print("Fixed reflection name:", p)
-
-          # 如果 neoforge.mods.toml 不在 META-INF，也复制一份过去
-          src = pathlib.Path("src/main/resources/neoforge.mods.toml")
-          dst_dir = pathlib.Path("src/main/resources/META-INF")
-          dst = dst_dir / "neoforge.mods.toml"
-          if src.exists():
-              dst_dir.mkdir(parents=True, exist_ok=True)
-              shutil.copyfile(src, dst)
-              print("Copied neoforge.mods.toml to META-INF")
-          elif dst.exists():
-              print("META-INF/neoforge.mods.toml already exists")
-          else:
-              print("WARNING: neoforge.mods.toml not found!")
+                  print("Fixed reflection names:", p)
           PY
 
-      - name: Commit fixes
+      - name: Commit fix
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/main/java src/main/resources
+          git add src/main/java
           if ! git diff --cached --quiet; then
-            git commit -m "Fix reflection name and copy neoforge.mods.toml to META-INF"
+            git commit -m "Fix GameRules reflection names for 1.21.1"
             git push
           else
             echo "No changes"
