@@ -22,7 +22,6 @@ jobs:
           p = pathlib.Path("src/main/java/cn/blockforge/generated/gocdeploygocdeploygocd/ScarData.java")
           s = p.read_text(encoding="utf-8")
 
-          # 1. 把 joined 改回接收 PlayerEvent，并去掉它身上的 @SubscribeEvent（避免监听抽象类）
           s = re.sub(
               r'@SubscribeEvent\s*(?:\r?\n\s*)?public\s+static\s+void\s+joined\s*\([^)]*\)',
               'public static void joined(PlayerEvent event)',
@@ -34,18 +33,16 @@ jobs:
               s
           )
 
-          # 2. 确保导入 PlayerEvent
           if "import net.neoforged.neoforge.event.entity.player.PlayerEvent;" not in s:
               s = re.sub(r'(package\s+[^;]+;\s*)',
                          r'\1\nimport net.neoforged.neoforge.event.entity.player.PlayerEvent;',
                          s, count=1)
 
-          # 3. 补上三个具体事件的监听入口
-          wrapper = """
-    @SubscribeEvent public static void onJoinedLoggedIn(PlayerEvent.PlayerLoggedInEvent event) { joined(event); }
-    @SubscribeEvent public static void onJoinedDimension(PlayerEvent.PlayerChangedDimensionEvent event) { joined(event); }
-    @SubscribeEvent public static void onJoinedRespawn(PlayerEvent.PlayerRespawnEvent event) { joined(event); }
-"""
+          wrapper = (
+              "\n    @SubscribeEvent public static void onJoinedLoggedIn(PlayerEvent.PlayerLoggedInEvent event) { joined(event); }\n"
+              "    @SubscribeEvent public static void onJoinedDimension(PlayerEvent.PlayerChangedDimensionEvent event) { joined(event); }\n"
+              "    @SubscribeEvent public static void onJoinedRespawn(PlayerEvent.PlayerRespawnEvent event) { joined(event); }\n"
+          )
           if "onJoinedLoggedIn" not in s:
               idx = s.rfind('}')
               if idx != -1:
@@ -54,7 +51,6 @@ jobs:
           p.write_text(s, encoding="utf-8")
           print("Fixed ScarData.java")
 
-          # 4. 顺手再兜底一次旧反射名
           for f in pathlib.Path("src/main/java").rglob("*.java"):
               t = f.read_text(encoding="utf-8", errors="ignore")
               nt = t.replace("m_46252_", "create").replace("m_46189_", "register")
