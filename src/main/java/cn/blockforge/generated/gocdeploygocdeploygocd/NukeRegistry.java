@@ -19,7 +19,7 @@ public final class NukeRegistry {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(BuiltInRegistries.ITEM, GeneratedMod.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, GeneratedMod.MOD_ID);
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(BuiltInRegistries.MENU, GeneratedMod.MOD_ID);
-    public static final DeferredHolder<Block, NukeBlock> NUKE = BLOCKS.register("goc_nuke", NukeBlock::new);
+    public static final DeferredHolder<Block, NukeBlock> NUKE = BLOCKS.register("goc_nuke", () -> new NukeBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()));
     public static final DeferredHolder<Item, Item> NUKE_ITEM = ITEMS.register("goc_nuke", () -> new BlockItem(NUKE.get(), new Item.Properties()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NukeBlockEntity>> NUKE_ENTITY = ENTITIES.register("goc_nuke",
             () -> BlockEntityType.Builder.of(NukeBlockEntity::new, NUKE.get()).build(null));
