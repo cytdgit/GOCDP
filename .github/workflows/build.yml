@@ -1,4 +1,4 @@
-name: Auto Migrate Build v8
+name: Auto Migrate Build v10
 
 on:
   workflow_dispatch:
@@ -14,63 +14,42 @@ jobs:
         with:
           ref: 1.21.1-neoforge
 
-      - name: Remove duplicate setColor in EmissiveVertices
+      - name: Fix old reflection names and mod metadata
         run: |
           python3 - <<'PY'
-          import pathlib, re
+          import pathlib, re, shutil
 
-          p = pathlib.Path("src/main/java/cn/blockforge/generated/gocdeploygocdeploygocd/client/RitualBuffers.java")
-          if not p.exists():
-              print("RitualBuffers.java not found")
-              raise SystemExit(0)
+          root = pathlib.Path("src/main/java")
+          for p in root.rglob("*.java"):
+              s = p.read_text(encoding="utf-8", errors="ignore")
+              orig = s
+              # 1.21.1 中 m_46252_ 已经改名 create
+              s = s.replace("m_46252_", "create")
+              if s != orig:
+                  p.write_text(s, encoding="utf-8")
+                  print("Fixed reflection name:", p)
 
-          s = p.read_text(encoding="utf-8")
-
-          # 在 EmissiveVertices 类体里处理重复 setColor
-          m = re.search(r'class\s+EmissiveVertices\s+implements\s+VertexConsumer\s*\{', s)
-          if not m:
-              print("EmissiveVertices not found")
-              raise SystemExit(0)
-
-          start = m.end()
-          depth = 1
-          i = start
-          while i < len(s) and depth > 0:
-              if s[i] == '{': depth += 1
-              elif s[i] == '}': depth -= 1
-              i += 1
-          end = i - 1
-
-          body = s[start:end]
-
-          patterns = [
-              r'\s*@Override\s+public\s+VertexConsumer\s+setColor\s*\(\s*int\s+r\s*,\s*int\s+g\s*,\s*int\s+b\s*,\s*int\s+a\s*\)\s*\{\s*return\s+this\s*;\s*\}',
-              r'\s*@Override\s+public\s+VertexConsumer\s+setColor\s*\(\s*int\s+color\s*\)\s*\{\s*return\s+this\s*;\s*\}',
-          ]
-
-          new_body = body
-          for pat in patterns:
-              found = list(re.finditer(pat, new_body))
-              if len(found) > 1:
-                  # 保留第一个，删除后面的重复
-                  for mm in reversed(found[1:]):
-                      new_body = new_body[:mm.start()] + new_body[mm.end():]
-
-          if new_body != body:
-              s = s[:start] + new_body + s[end:]
-              p.write_text(s, encoding="utf-8")
-              print("Removed duplicate setColor methods")
+          # 如果 neoforge.mods.toml 不在 META-INF，也复制一份过去
+          src = pathlib.Path("src/main/resources/neoforge.mods.toml")
+          dst_dir = pathlib.Path("src/main/resources/META-INF")
+          dst = dst_dir / "neoforge.mods.toml"
+          if src.exists():
+              dst_dir.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(src, dst)
+              print("Copied neoforge.mods.toml to META-INF")
+          elif dst.exists():
+              print("META-INF/neoforge.mods.toml already exists")
           else:
-              print("No duplicates found")
+              print("WARNING: neoforge.mods.toml not found!")
           PY
 
-      - name: Commit fix
+      - name: Commit fixes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/main/java
+          git add src/main/java src/main/resources
           if ! git diff --cached --quiet; then
-            git commit -m "Remove duplicate setColor in EmissiveVertices"
+            git commit -m "Fix reflection name and copy neoforge.mods.toml to META-INF"
             git push
           else
             echo "No changes"
@@ -89,9 +68,6 @@ jobs:
         run: |
           gradle wrapper --gradle-version 8.10.2
           chmod +x gradlew
-          ./gradlew compileJava --no-daemon 2>&1 | tee build.log || true
-          echo "=== REMAINING ERRORS ==="
-          grep -n "error:" build.log | head -n 80 || true
           ./gradlew assemble --no-daemon --stacktrace
 
       - name: Upload JAR
@@ -99,7 +75,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: gocdp-1.21.1-jar
-          path: |
-            build/libs/*.jar
-            build.log
+          path: build/libs/*.jar
           if-no-files-found: ignore
