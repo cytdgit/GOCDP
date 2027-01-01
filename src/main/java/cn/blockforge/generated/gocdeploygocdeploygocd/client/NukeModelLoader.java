@@ -37,7 +37,7 @@ public final class NukeModelLoader implements IGeometryLoader<NukeModelLoader.Ge
 
     @Override
     public Geometry read(JsonObject json, JsonDeserializationContext context) throws JsonParseException {
-        ResourceLocation source = ResourceLocation.fromNamespaceAndPath(json.get("model").getAsString());
+        ResourceLocation source = ResourceLocation.parse(json.get("model").getAsString());
         String part = json.get("part").getAsString();
         if (!List.of("lower", "upper", "item").contains(part)) throw new JsonParseException("未知模型部分：" + part);
         // 不保留静态资源缓存，F3+T 后重新读取资源包覆盖的原模型。
@@ -109,13 +109,13 @@ public final class NukeModelLoader implements IGeometryLoader<NukeModelLoader.Ge
         }
 
         @Override
-        public BakedModel bake(IGeometryBakingContext context, net.neoforged.neoforge.client.model.baker.ModelBaker baker, java.util.function.Function<net.minecraft.client.resources.model.Material, net.minecraft.client.renderer.texture.TextureAtlasSprite> spriteGetter, net.minecraft.client.resources.model.ModelState modelState, net.minecraft.client.renderer.block.model.ItemOverrides overrides) {
+        public BakedModel bake(IGeometryBakingContext context, net.minecraft.client.resources.model.ModelBaker baker, java.util.function.Function<net.minecraft.client.resources.model.Material, net.minecraft.client.renderer.texture.TextureAtlasSprite> spriteGetter, net.minecraft.client.resources.model.ModelState modelState, net.minecraft.client.renderer.block.model.ItemOverrides overrides) {
             SimpleBakedModel.Builder result = new SimpleBakedModel.Builder(false, context.useBlockLight(),
                     context.isGui3d(), context.getTransforms(), overrides);
             result.particle(spriteGetter.apply(context.getMaterial("particle")));
             TextureAtlasSprite[] sprites = new TextureAtlasSprite[textures.size()];
             for (int i = 0; i < sprites.length; i++) sprites[i] = spriteGetter.apply(context.getMaterial("material" + i));
-            ModelState composed = UnbakedGeometryHelper.composeRootTransformIntoModelState(state, context.getRootTransform());
+            ModelState composed = UnbakedGeometryHelper.composeRootTransformIntoModelState(modelState, context.getRootTransform());
             Matrix4f rotation = composed.getRotation().getMatrix();
             for (Face face : faces) {
                 TextureAtlasSprite sprite = sprites[face.texture];
@@ -142,7 +142,7 @@ public final class NukeModelLoader implements IGeometryLoader<NukeModelLoader.Ge
                     NukeMesh.Vertex v = face.vertices.get(i);
                     quad.addVertex(p.x, p.y, p.z).setColor(255, 255, 255, 255)
                             .setUv(sprite.getU(v.u() * 16.0F / size.width), sprite.getV(v.v() * 16.0F / size.height))
-                            .setLight(0, 0).normal(normal.x, normal.y, normal.z);
+                            .setLight(0).normal(normal.x, normal.y, normal.z);
                 }
             }
             return result.build(context.getRenderType(ResourceLocation.fromNamespaceAndPath("minecraft", "cutout")));
