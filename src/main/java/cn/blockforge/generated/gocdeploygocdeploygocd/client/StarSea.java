@@ -197,7 +197,7 @@ final class StarSea {
         else RenderSystem.disableBlend();
         try{
             RenderSystem.setShader(()->shader);
-            var b=Tesselator.getInstance().begin(net.minecraft.client.renderer.RenderType.CHUNK_BUFFER_LAYER.mode(), net.minecraft.client.renderer.RenderType.CHUNK_BUFFER_LAYER.format());
+            var b=Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
             b.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION);
             b.addVertex(-1,-1,0);b.addVertex(1,-1,0);
             b.addVertex(1,1,0);b.addVertex(-1,1,0);
