@@ -1,6 +1,8 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
-import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
+
+
+import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.event.ClientTickEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConfig;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction.Point;
@@ -39,23 +41,22 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraftforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-@Mod.EventBusSubscriber(modid = GeneratedMod.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = GeneratedMod.MOD_ID, value = Dist.CLIENT)
 public final class RitualClient {
     static final Map<UUID, Visual> SCENES = new HashMap<>();
     private static final DustParticleOptions DUST = new DustParticleOptions(new Vector3f(0.15F, 0.55F, 1.0F), 0.8F);
@@ -79,7 +80,7 @@ public final class RitualClient {
             TREMORS.put(scene.id(), new TremorClock(scene.age(), ticks));
     }
 
-    @Mod.EventBusSubscriber(modid = GeneratedMod.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+    @EventBusSubscriber(modid = GeneratedMod.MOD_ID, value = Dist.CLIENT)
     public static final class Setup {
         @SubscribeEvent
         public static void setup(FMLClientSetupEvent event) {
@@ -220,7 +221,7 @@ public final class RitualClient {
     }
 
     @SubscribeEvent
-    public static void tick(TickEvent.ClientTickEvent event) {
+    public static void tick(ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != world || mc.player == null) {

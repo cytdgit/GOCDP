@@ -1,6 +1,9 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
-import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
+
+
+
+import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.event.RenderFrameEvent;import net.neoforged.neoforge.client.event.ClientTickEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualCameraPath;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualCameraReturn;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualNetwork;
@@ -10,20 +13,19 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Marker;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.InputEvent;
-import net.minecraftforge.client.event.MovementInputUpdateEvent;
-import net.minecraftforge.client.event.RenderPlayerEvent;
-import net.minecraftforge.client.event.ViewportEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
 /** 仅在本机存在的相机锚点：不注册、不加入世界、不渲染实体，使用正常世界相机矩阵。 */
-@Mod.EventBusSubscriber(modid = GeneratedMod.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = GeneratedMod.MOD_ID, value = Dist.CLIENT)
 public final class RitualCameraClient {
     private static RitualNetwork.Camera state;
     private static long ticks, received;
@@ -64,7 +66,7 @@ public final class RitualCameraClient {
                 pose.yaw(), pose.pitch());
     }
     @SubscribeEvent
-    public static void tick(TickEvent.ClientTickEvent event) {
+    public static void tick(ClientTickEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (event.phase == TickEvent.Phase.START && active()) {
             // 只消耗会改变视点/旁观目标的按键，聊天和Esc不拦截。
@@ -82,7 +84,7 @@ public final class RitualCameraClient {
         if (active()) mc.player.setDeltaMovement(Vec3.ZERO);
     }
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void render(TickEvent.RenderTickEvent event) {
+    public static void render(RenderFrameEvent event) {
         if (event.phase != TickEvent.Phase.START || !active()) return;
         Minecraft mc = Minecraft.getInstance();
         if (anchor == null) {

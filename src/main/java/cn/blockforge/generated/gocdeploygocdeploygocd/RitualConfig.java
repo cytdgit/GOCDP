@@ -1,28 +1,28 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class RitualConfig {
-    public static final ForgeConfigSpec COMMON;
-    public static final ForgeConfigSpec CLIENT;
-    public static final ForgeConfigSpec.IntValue MAX_ACTIVE;
-    public static final ForgeConfigSpec.IntValue MAX_RENDER_DISTANCE;
-    public static final ForgeConfigSpec.IntValue REST_MODE;
-    public static final ForgeConfigSpec.BooleanValue PARTICLES;
-    public static final ForgeConfigSpec.BooleanValue SEAL_WAVES;
-    public static final ForgeConfigSpec.BooleanValue SEAL_REFRACTION;
-    public static final ForgeConfigSpec.DoubleValue SEAL_GLOW;
-    public static final ForgeConfigSpec.BooleanValue SHADER_COMPATIBLE_RENDERING;
-    public static final ForgeConfigSpec.BooleanValue STAR_SEA_SOUND;
-    public static final ForgeConfigSpec.BooleanValue SOUND;
-    public static final ForgeConfigSpec.DoubleValue SOUND_VOLUME;
+    public static final ModConfigSpec COMMON;
+    public static final ModConfigSpec CLIENT;
+    public static final ModConfigSpec.IntValue MAX_ACTIVE;
+    public static final ModConfigSpec.IntValue MAX_RENDER_DISTANCE;
+    public static final ModConfigSpec.IntValue REST_MODE;
+    public static final ModConfigSpec.BooleanValue PARTICLES;
+    public static final ModConfigSpec.BooleanValue SEAL_WAVES;
+    public static final ModConfigSpec.BooleanValue SEAL_REFRACTION;
+    public static final ModConfigSpec.DoubleValue SEAL_GLOW;
+    public static final ModConfigSpec.BooleanValue SHADER_COMPATIBLE_RENDERING;
+    public static final ModConfigSpec.BooleanValue STAR_SEA_SOUND;
+    public static final ModConfigSpec.BooleanValue SOUND;
+    public static final ModConfigSpec.DoubleValue SOUND_VOLUME;
 
     static {
-        ForgeConfigSpec.Builder common = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder common = new ModConfigSpec.Builder();
         MAX_ACTIVE = common.comment("全服务器活动魔法阵与待启动预约的合计上限（所有维度合计）。")
                 .defineInRange("maxActiveRituals", 3, 1, 16);
         COMMON = common.build();
-        ForgeConfigSpec.Builder client = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder client = new ModConfigSpec.Builder();
         MAX_RENDER_DISTANCE = client.comment("最大渲染距离，同时受游戏视距限制；单位为格。")
                 .defineInRange("maxRenderDistance", 256, 64, 512);
         SHADER_COMPATIBLE_RENDERING = client.comment("世界合成后绘制发光阵纹与独立不透明光柱，以兼容 Oculus 光影；关闭可恢复旧粒子阶段加色通道。")

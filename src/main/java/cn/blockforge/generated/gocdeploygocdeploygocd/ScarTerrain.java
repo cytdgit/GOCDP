@@ -223,7 +223,7 @@ final class ScarTerrain {
     // an instance and a queued DUMMY, so a CHECK lookup may simply return the instance.
     private static final class Deferred {
         static final java.lang.reflect.Field PENDING=
-            net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(ChunkAccess.class,"f_187609_");
+            net.neoforged.fml.util.ObfuscationReflectionHelper.findField(ChunkAccess.class,"f_187609_");
     }
     private static Map<?,?> pending(LevelChunk chunk){
         try{return (Map<?,?>)Deferred.PENDING.get(chunk);}

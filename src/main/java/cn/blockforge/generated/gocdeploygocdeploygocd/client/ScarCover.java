@@ -1,17 +1,20 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
-import cn.blockforge.generated.gocdeploygocdeploygocd.*;
+
+
+
+
+import net.neoforged.bus.api.SubscribeEvent;import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.event.RenderFrameEvent;import net.neoforged.neoforge.client.event.ClientTickEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.*;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.*;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.*;
+import net.neoforged.bus.api.*;
+import net.neoforged.fml.common.Mod;
 import java.util.Random;
 
 /** Opaque star sea with a shader-independent fallback. GUI pre is after hand/post-processing; F1 skips GUI entirely. */
-@Mod.EventBusSubscriber(modid=GeneratedMod.MOD_ID,value=Dist.CLIENT)
+@EventBusSubscriber(modid=GeneratedMod.MOD_ID,value=Dist.CLIENT)
 public final class ScarCover {
     private static boolean entering,locked,draining,drawn,hidden;
     private static int stable,exit;
@@ -62,7 +65,7 @@ public final class ScarCover {
             m.setScreen(new RitualCameraInventoryScreen());
         }
     }
-    @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e){
+    @SubscribeEvent public static void tick(ClientTickEvent e){
         if(ScarView.changedWorld()){ScarView.clear();return;}
         if(e.phase!=TickEvent.Phase.END||!painting()||Minecraft.getInstance().isPaused())return;
         StarSea.tick(draining,exit);
@@ -97,7 +100,7 @@ public final class ScarCover {
         if(painting()||ScarView.obscured()){paint(e.getGuiGraphics());drawn=true;}
     }
     @SubscribeEvent(priority=EventPriority.HIGHEST)
-    public static void frame(TickEvent.RenderTickEvent e){
+    public static void frame(RenderFrameEvent e){
         var m=Minecraft.getInstance();
         if(e.phase==TickEvent.Phase.START){
             drawn=false;

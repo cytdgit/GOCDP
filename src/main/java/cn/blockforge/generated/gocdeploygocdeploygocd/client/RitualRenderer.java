@@ -1,6 +1,8 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
-import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
+
+
+import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.event.RenderFrameEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConfig;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualRelief;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConvergence;
@@ -26,15 +28,14 @@ import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import org.joml.Matrix4f;
 
 /** 复用顶点缓冲；主阵使用图集，光柱为独立实心几何，构建符印独立贴图，八色小阵为缓存几何。 */
-@Mod.EventBusSubscriber(modid = GeneratedMod.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = GeneratedMod.MOD_ID, value = Dist.CLIENT)
 public final class RitualRenderer {
     private static final RitualBuffers BUFFERS = new RitualBuffers();
     private static final RitualWorldFrame WORLD_FRAME = new RitualWorldFrame();
@@ -51,7 +52,7 @@ public final class RitualRenderer {
     }
 
     @SubscribeEvent
-    public static void resetFrame(TickEvent.RenderTickEvent event) {
+    public static void resetFrame(RenderFrameEvent event) {
         // renderTick 是游戏刻而非渲染帧；同一游戏刻的下一帧也不能复用旧相机。
         WORLD_FRAME.clear();
         if (event.phase == TickEvent.Phase.START) {

@@ -1,6 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-import net.minecraft.network.chat.Component;
+
+import net.neoforged.fml.common.EventBusSubscriber;import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -11,11 +12,11 @@ import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = GeneratedMod.MOD_ID)
+@EventBusSubscriber(modid = GeneratedMod.MOD_ID)
 public final class ChristmasHat extends Item implements Equipable {
     private static final String GREETING = "Merry Christmas！";
     private static final int[] COLORS = {

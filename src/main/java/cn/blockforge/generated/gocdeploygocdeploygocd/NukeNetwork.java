@@ -9,11 +9,11 @@ import java.util.function.Supplier;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkDirection;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkEvent;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkRegistry;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.PacketDistributor;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.SimpleChannel;
 
 public final class NukeNetwork {
     private static final String PROTOCOL = "1";

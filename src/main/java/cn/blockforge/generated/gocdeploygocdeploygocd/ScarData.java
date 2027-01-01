@@ -1,6 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-import java.util.*;
+
+import net.neoforged.fml.common.EventBusSubscriber;import java.util.*;
 import net.minecraft.commands.Commands;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
@@ -10,20 +11,20 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.PacketDistributor;
 import com.mojang.brigadier.arguments.StringArgumentType;
 
-@Mod.EventBusSubscriber(modid=GeneratedMod.MOD_ID)
+@EventBusSubscriber(modid=GeneratedMod.MOD_ID)
 public final class ScarData extends SavedData {
     private static GameRules.Key<GameRules.BooleanValue> rule,ultra,aggressive;
     private static final Map<MinecraftServer,ScarPace> pacing=new WeakHashMap<>();
     static boolean fast(ServerLevel level){return level.getGameRules().getBoolean(aggressive);}
     private static final Map<ServerLevel,Set<Long>> loaded=new WeakHashMap<>();
-    @SubscribeEvent public static void loadChunk(net.minecraftforge.event.level.ChunkEvent.Load event){
+    @SubscribeEvent public static void loadChunk(net.neoforged.neoforge.event.level.ChunkEvent.Load event){
         if(!(event.getLevel() instanceof ServerLevel l)||!(event.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk c))return;
         var p=c.getPos();
         loaded.computeIfAbsent(l,k->new HashSet<>()).add(p.toLong());
@@ -38,7 +39,7 @@ public final class ScarData extends SavedData {
             d.setDirty();
         }
     }
-    @SubscribeEvent public static void unloadChunk(net.minecraftforge.event.level.ChunkEvent.Unload event){
+    @SubscribeEvent public static void unloadChunk(net.neoforged.neoforge.event.level.ChunkEvent.Unload event){
         if(event.getLevel() instanceof ServerLevel l && loaded.containsKey(l))loaded.get(l).remove(event.getChunk().getPos().toLong());
     }
     @SuppressWarnings("unchecked")
@@ -221,7 +222,7 @@ public final class ScarData extends SavedData {
             if(d.sync || now%10==0 || d.zones.values().stream().anyMatch(z->SeaTimeline.sync(z.age(l)))) d.send(l);
         }
     }
-    @SubscribeEvent public static void logout(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event){
+    @SubscribeEvent public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event){
         if(event.getEntity() instanceof ServerPlayer p)
             for(var l:p.server.getAllLevels())get(l).sent.remove(p.getUUID());
     }
@@ -241,11 +242,11 @@ public final class ScarData extends SavedData {
             RitualNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new ScarSync(l.dimension().location(),list));
         }
     }
-    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST)
-    public static void joined(net.minecraftforge.event.entity.player.PlayerEvent event){
-        if((event instanceof net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent ||
-            event instanceof net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent ||
-            event instanceof net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent) && event.getEntity() instanceof ServerPlayer p)
+    @SubscribeEvent(priority=net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void joined(net.neoforged.neoforge.event.entity.player.PlayerEvent event){
+        if((event instanceof net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent ||
+            event instanceof net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent ||
+            event instanceof net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent) && event.getEntity() instanceof ServerPlayer p)
             get(p.serverLevel()).sync=true;
     }
     @SubscribeEvent public static void commands(RegisterCommandsEvent event){

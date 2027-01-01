@@ -1,6 +1,8 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-import com.mojang.brigadier.arguments.FloatArgumentType;
+
+
+import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.event.tick.ServerTickEvent;import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -26,17 +28,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.PacketDistributor;
 
 /** 服务器只维护最多16条临时事件数据；不创建实体、不生成区块、不写入存档。 */
-@Mod.EventBusSubscriber(modid = GeneratedMod.MOD_ID)
+@EventBusSubscriber(modid = GeneratedMod.MOD_ID)
 public final class RitualServer {
     private record Key(ResourceKey<Level> dimension, BlockPos position) { }
     private record Active(UUID id, ResourceKey<Level> dimension, Vec3 position, long started,
@@ -366,7 +367,7 @@ public final class RitualServer {
     }
 
     @SubscribeEvent
-    public static void tick(TickEvent.ServerTickEvent event) {
+    public static void tick(ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         MinecraftServer server = event.getServer();
         long now = server.overworld().getGameTime();

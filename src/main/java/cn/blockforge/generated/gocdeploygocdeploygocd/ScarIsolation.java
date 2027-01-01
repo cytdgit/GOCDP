@@ -1,16 +1,17 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-import net.minecraft.nbt.CompoundTag;
+
+import net.neoforged.fml.common.EventBusSubscriber;import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.*;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.player.*;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.*;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 
 /** Keep non-camera participants above the build limit. Never move them to another chunk
  * during the wait. The position and original mode survive disconnects and auto-save. */
-@Mod.EventBusSubscriber(modid=GeneratedMod.MOD_ID)
+@EventBusSubscriber(modid=GeneratedMod.MOD_ID)
 public final class ScarIsolation {
     private static final String KEY="gocdp_settlement";
     static boolean affected(ServerPlayer p,ScarData.Zone z){

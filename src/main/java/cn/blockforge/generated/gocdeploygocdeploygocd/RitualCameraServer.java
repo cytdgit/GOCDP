@@ -1,6 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-import java.util.ArrayList;
+
+import net.neoforged.fml.common.EventBusSubscriber;import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -18,13 +19,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.PacketDistributor;
 
 /** 全服至多一条运镜轨道。真实玩家跟随轨道以加载世界，画面由客户端独立逐帧平滑。 */
-@Mod.EventBusSubscriber(modid = GeneratedMod.MOD_ID)
+@EventBusSubscriber(modid = GeneratedMod.MOD_ID)
 public final class RitualCameraServer {
     private static final String RETURN_TAG = GeneratedMod.MOD_ID + "_camera_return";
     private record Show(UUID id, ResourceKey<Level> dimension, Vec3 origin, float height, long started) {

@@ -1,6 +1,8 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-import java.util.*;
+
+
+import net.neoforged.bus.api.SubscribeEvent;import net.neoforged.fml.common.EventBusSubscriber;import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
@@ -11,13 +13,13 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
-import net.minecraftforge.event.entity.EntityTeleportEvent;
-import net.minecraftforge.event.entity.living.*;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.*;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
+import net.neoforged.neoforge.event.entity.living.*;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.*;
+import net.neoforged.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid=GeneratedMod.MOD_ID)
+@EventBusSubscriber(modid=GeneratedMod.MOD_ID)
 public final class ScarLife {
     private static final UUID LIMIT=UUID.fromString("d282a3e1-b2c8-4d16-bcd4-220161120010");
     private record Sample(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim,Vec3 pos){}
@@ -73,7 +75,7 @@ public final class ScarLife {
             mob.getPersistentData().putBoolean(GENERATED,true);
         }
     }
-    @SubscribeEvent public static void generated(net.minecraftforge.event.entity.EntityJoinLevelEvent event){
+    @SubscribeEvent public static void generated(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event){
         if(!(event.getLevel() instanceof ServerLevel l) || !(event.getEntity() instanceof Mob mob))return;
         var tag=mob.getPersistentData();
         if(!tag.getBoolean(GENERATED))return;
@@ -121,7 +123,7 @@ public final class ScarLife {
         if(e.getHealth()>e.getMaxHealth()){
             e.setHealth(e.getMaxHealth());
             // Send the new value before vanilla hurtTo receives a health delta.
-            if(e instanceof ServerPlayer p)RitualNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(()->p),
+            if(e instanceof ServerPlayer p)RitualNetwork.CHANNEL.send(cn.blockforge.generated.gocdeploygocdeploygocd.compat.PacketDistributor.PLAYER.with(()->p),
                 new ScarClamp(p.getId(),e.getHealth()));
         }
     }

@@ -4,7 +4,7 @@ import java.util.*;
 import java.util.function.*;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.network.NetworkEvent;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkEvent;
 
 public record ScarSync(ResourceLocation dimension,List<View> zones) {
     public record View(Scar scar,int age,int reveal,boolean active,boolean affected) {}

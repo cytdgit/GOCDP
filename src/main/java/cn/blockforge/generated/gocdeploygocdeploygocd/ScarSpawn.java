@@ -1,6 +1,8 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-import com.mojang.brigadier.Command;
+
+
+import net.neoforged.bus.api.SubscribeEvent;import net.neoforged.fml.common.EventBusSubscriber;import com.mojang.brigadier.Command;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -11,14 +13,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.CommandEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.*;
-import net.minecraftforge.eventbus.api.*;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.CommandEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.*;
+import net.neoforged.bus.api.*;
+import net.neoforged.fml.common.Mod;
 
 /** Spawn restrictions are independent of the player's current game mode. */
-@Mod.EventBusSubscriber(modid=GeneratedMod.MOD_ID)
+@EventBusSubscriber(modid=GeneratedMod.MOD_ID)
 public final class ScarSpawn {
     private static final String LOST="gocdp_rest_missing_spawn";
     private static final String PERSISTED="PlayerPersisted";
