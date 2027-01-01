@@ -1,4 +1,4 @@
-name: Auto Migrate Build v3
+name: Auto Migrate Build v4
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ jobs:
         with:
           ref: 1.21.1-neoforge
 
-      - name: Auto patch v3 for NeoForge 1.21.1
+      - name: Auto patch v4 for NeoForge 1.21.1
         run: |
           python3 - <<'PY'
           import pathlib, re
@@ -24,7 +24,7 @@ jobs:
           compat = base / "compat"
           compat.mkdir(parents=True, exist_ok=True)
 
-          # 1. 修正网络兼容层：恢复 BiConsumer decoder（匹配旧版 IMessage::decode）
+          # 1. 修复 SimpleChannel：decoder 使用 Function<FriendlyByteBuf, MSG>
           (compat / "SimpleChannel.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
           import java.util.*;
           import java.util.function.*;
@@ -45,19 +45,13 @@ jobs:
                   public final int id;
                   public final Class<?> clazz;
                   public final BiConsumer<Object, FriendlyByteBuf> encoder;
-                  public final BiConsumer<Object, FriendlyByteBuf> decoder;
+                  public final Function<FriendlyByteBuf, Object> decoder;
                   public final BiConsumer<Object, Supplier<NetworkEvent.Context>> handler;
-                  public Registered(int id, Class<?> clazz, BiConsumer<Object, FriendlyByteBuf> encoder, BiConsumer<Object, FriendlyByteBuf> decoder, BiConsumer<Object, Supplier<NetworkEvent.Context>> handler) {
+                  public Registered(int id, Class<?> clazz, BiConsumer<Object, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, Object> decoder, BiConsumer<Object, Supplier<NetworkEvent.Context>> handler) {
                       this.id = id; this.clazz = clazz; this.encoder = encoder; this.decoder = decoder; this.handler = handler;
                   }
                   public Object decode(FriendlyByteBuf buf) {
-                      try {
-                          Object msg = clazz.getDeclaredConstructor().newInstance();
-                          decoder.accept(msg, buf);
-                          return msg;
-                      } catch (Exception e) {
-                          throw new RuntimeException("Decode failed for " + clazz, e);
-                      }
+                      return decoder.apply(buf);
                   }
               }
 
@@ -67,17 +61,17 @@ jobs:
               }
 
               @SuppressWarnings("unchecked")
-              public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, BiConsumer<MSG, FriendlyByteBuf> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler) {
+              public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, MSG> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler) {
                   Registered r = new Registered(id, clazz,
                       (msg, buf) -> encoder.accept((MSG) msg, buf),
-                      (msg, buf) -> decoder.accept((MSG) msg, buf),
+                      buf -> decoder.apply(buf),
                       (msg, ctx) -> handler.accept((MSG) msg, ctx));
                   messages.put(id, r);
                   classMessages.put(clazz, r);
                   return this;
               }
 
-              public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, BiConsumer<MSG, FriendlyByteBuf> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler, Optional<NetworkDirection> direction) {
+              public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, MSG> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler, Optional<NetworkDirection> direction) {
                   return registerMessage(id, clazz, encoder, decoder, handler);
               }
 
@@ -111,6 +105,14 @@ jobs:
           }
           """)
 
+          def add_import(txt, imp):
+              if f"import {imp};" in txt:
+                  return txt
+              m = re.search(r'^package\s+[^;]+;\s*', txt, re.M)
+              if m:
+                  return txt[:m.end()] + f"\nimport {imp};" + txt[m.end():]
+              return f"import {imp};\n" + txt
+
           # 2. 全局修补
           for p in root.rglob("*.java"):
               if "/compat/" in str(p).replace("\\", "/"):
@@ -118,166 +120,175 @@ jobs:
               s = p.read_text(encoding="utf-8", errors="ignore")
               orig = s
 
-              # 撤销上一版误改的自定义 color 方法
+              # CollisionContext 路径修正
+              s = s.replace("net.minecraft.world.phys.CollisionContext", "net.minecraft.world.phys.shapes.CollisionContext")
+              if "CollisionContext" in s:
+                  s = add_import(s, "net.minecraft.world.phys.shapes.CollisionContext")
+
+              # 撤销误改的自定义 color 方法
               s = s.replace("RitualSatelliteStyle.setColor(", "RitualSatelliteStyle.color(")
+              s = s.replace("RitualConvergence.setColor(", "RitualConvergence.color(")
               for var in ["seal", "rune", "mote", "halo"]:
                   s = s.replace(f"{var}.setColor()", f"{var}.color()")
 
-              # VertexConsumer UV 改名
+              # 顶点 API
+              s = s.replace(".overlayCoords(", ".setOverlay(")
+              s = s.replace(".uv2(", ".setLight(")
               s = re.sub(r'\.uv\s*\(', '.setUv(', s)
-              s = s.replace("DefaultVertexFormat.POSITION_COLOR_TEX", "DefaultVertexFormat.POSITION_TEX_COLOR")
-              s = s.replace(".setShaderState(POSITION_COLOR_TEX_SHADER)", "")
 
-              # ResourceLocation 构造
-              s = s.replace("new ResourceLocation(", "ResourceLocation.fromNamespaceAndPath(")
-
-              # 事件改名
-              s = s.replace("RenderGuiOverlayEvent", "RenderGuiLayerEvent")
-              s = s.replace("MobSpawnEvent.FinalizeSpawn", "FinalizeSpawnEvent")
-              s = s.replace("LivingEvent.LivingTickEvent", "EntityTickEvent.Post")
-              s = s.replace("ServerTickEvent event", "ServerTickEvent.Post event")
-              s = s.replace("ClientTickEvent event", "ClientTickEvent.Post event")
-
-              # 去掉 phase 判断
+              # TickEvent.phase 残留清理
+              s = re.sub(r'event\.phase\s*==\s*true\s*&&\s*', '', s)
+              s = re.sub(r'if\s*\(\s*event\.phase\s*!=\s*false\s*\|\|\s*', 'if (', s)
               s = s.replace("if (event.phase == true)", "if (true)")
-              s = s.replace("if (event.phase != true || !active()) return;", "if (!active()) return;")
-              s = s.replace("event.renderTickTime", "event.getPartialTick()")
+              s = s.replace("if (event.phase != false || ", "if (false || ")
+              s = s.replace("e.phase!=false||", "")
+              s = s.replace("e.phase==true", "true")
 
-              # RenderLevelStageEvent partialTick 是 DeltaTracker
-              s = s.replace("event.getPartialTick()", "event.getPartialTick().getGameTimeDeltaPartialTick(false)")
+              # DeltaTracker 重复替换修正
+              s = s.replace(".getPartialTick().getGameTimeDeltaPartialTick(false).getGameTimeDeltaPartialTick(false)",
+                            ".getPartialTick().getGameTimeDeltaPartialTick(false)")
+              if p.name in ("RitualClient.java", "RitualCameraClient.java"):
+                  s = s.replace("event.getPartialTick().getGameTimeDeltaPartialTick(false)", "event.getPartialTick()")
 
-              # ClipContext 歧义
-              s = re.sub(r'(new ClipContext\([^;]+?),\s*null\)', r'\1, net.minecraft.world.phys.CollisionContext.empty())', s)
+              # 服务端 tick 时间
+              s = s.replace(".getTickTimes()", ".getTickTimesNanos()")
 
-              # ChunkStatus 包名
-              s = s.replace("net.minecraft.world.level.chunk.ChunkStatus", "net.minecraft.world.level.chunk.status.ChunkStatus")
+              # Matrix4fStack
+              s = s.replace("PoseStack modelView = RenderSystem.getModelViewStack();",
+                            "org.joml.Matrix4fStack modelView = RenderSystem.getModelViewStack();")
+              s = s.replace("modelView.pushPose();", "modelView.pushMatrix();")
+              s = s.replace("modelView.popPose();", "modelView.popMatrix();")
 
-              # 音效 Holder
-              s = s.replace("SoundEvents.GENERIC_EXPLODE,", "SoundEvents.GENERIC_EXPLODE.value(),")
+              # Scroller / EditBox / Screen
+              s = s.replace("input.moveCursorToEnd();", "input.moveCursorToEnd(true);")
+              s = re.sub(r'\binput\.tick\(\);', '', s)
+              s = s.replace("renderBackground(graphics);", "renderBackground(graphics, 0, 0, 0);")
+              s = s.replace("mouseScrolled(double mouseX, double mouseY, double delta)",
+                            "mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY)")
 
-              # 平均 tick 时间
-              s = re.sub(r'(\w+)\.getAverageTickTime\(\)', r'(float)(java.util.Arrays.stream(\1.getTickTimes()).average().orElse(0L) / 1_000_000.0)', s)
+              # LevelRenderer / 星空
+              s = s.replace("m.levelRenderer.hasRenderedAllChunks()", "true")
+              s = s.replace("m.getFrameTime()", "m.getTimer().getGameTimeDeltaPartialTick(false)")
+              s = s.replace("Tesselator.getInstance().getBuilder()",
+                            "Tesselator.getInstance().begin(net.minecraft.client.renderer.RenderType.CHUNK_BUFFER_LAYER.mode(), net.minecraft.client.renderer.RenderType.CHUNK_BUFFER_LAYER.format())")
 
-              # BlockEntity / SavedData 签名
-              s = s.replace("@Override protected void saveAdditional(CompoundTag tag)", "@Override protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries)")
-              s = s.replace("@Override public void load(CompoundTag tag)", "@Override protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries)")
-              s = s.replace("super.load(tag);", "super.loadAdditional(tag, registries);")
-              s = s.replace("@Override public CompoundTag getUpdateTag()", "@Override public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries)")
-              s = s.replace("if (success) feedback.success = true;", "if (success > 0) feedback.success = true;")
-              s = s.replace("@Override public CompoundTag save(CompoundTag root)", "@Override public CompoundTag save(CompoundTag root, net.minecraft.core.HolderLookup.Provider registries)")
+              # GUI Overlay
+              s = s.replace("e.getOverlay().id().equals(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.VIGNETTE.id())",
+                            "e.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.VIGNETTE)")
+              s = s.replace("net.minecraftforge.client.gui.overlay.VanillaGuiOverlay", "net.neoforged.neoforge.client.gui.VanillaGuiLayers")
 
-              # NukeBlock 修补
-              s = s.replace(".noParticlesOnBreak()", "")
-              s = s.replace("public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player)", "public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player)")
-              s = s.replace("super.playerWillDestroy(level, pos, state, player);", "return super.playerWillDestroy(level, pos, state, player);")
-              s = s.replace("public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)", "protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit)")
+              # NukeModelLoader
+              s = re.sub(r'ResourceLocation\.fromNamespaceAndPath\(([^,()]+)\)', r'ResourceLocation.parse(\1)', s)
+              s = s.replace("new QuadBakingVertexConsumer(result::addUnculledFace)", "new QuadBakingVertexConsumer()")
 
-              # RegistryObject -> DeferredHolder
-              s = s.replace("import net.neoforged.neoforge.registries.RegistryObject;", "import net.neoforged.neoforge.registries.DeferredHolder;")
-              s = s.replace("RegistryObject<Block>", "DeferredHolder<Block, Block>")
-              s = s.replace("RegistryObject<NukeBlock>", "DeferredHolder<Block, NukeBlock>")
-              s = s.replace("RegistryObject<Item>", "DeferredHolder<Item, Item>")
-              s = s.replace("RegistryObject<BlockEntityType<NukeBlockEntity>>", "DeferredHolder<BlockEntityType<?>, BlockEntityType<NukeBlockEntity>>")
-              s = s.replace("RegistryObject<MenuType<NukeMenu>>", "DeferredHolder<MenuType<?>, MenuType<NukeMenu>>")
-              s = s.replace("RegistryObject<CreativeModeTab>", "DeferredHolder<CreativeModeTab, CreativeModeTab>")
-              s = s.replace("RegistryObject", "DeferredHolder")
+              # ScarLife 属性修改
+              s = s.replace("event.setResult(Event.Result.DENY);", "event.setCanceled(true);")
+              s = s.replace("if(e.level() instanceof ServerLevel l && e.isAlive()) apply(l,e,true);",
+                            "if(e.level() instanceof ServerLevel l && e instanceof net.minecraft.world.entity.LivingEntity le && le.isAlive()) apply(l,le,true);")
+              s = s.replace("AttributeModifier.Operation.MULTIPLY_TOTAL", "AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL")
+              s = s.replace("UUID LIMIT", "ResourceLocation LIMIT")
+              s = re.sub(r'new AttributeModifier\(LIMIT,"([^"]+)",([^,]+),AttributeModifier\.Operation\.ADD_MULTIPLIED_TOTAL\)',
+                         r'new AttributeModifier(LIMIT, \2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)', s)
 
               # 自动补导入
-              def add_import(txt, imp):
-                  if f"import {imp};" in txt:
-                      return txt
-                  m = re.search(r'^package\s+[^;]+;\s*', txt, re.M)
-                  if m:
-                      return txt[:m.end()] + f"\nimport {imp};" + txt[m.end():]
-                  return f"import {imp};\n" + txt
-
-              if "ServerTickEvent" in s: s = add_import(s, "net.neoforged.neoforge.event.tick.ServerTickEvent")
-              if "ClientTickEvent" in s: s = add_import(s, "net.neoforged.neoforge.client.event.ClientTickEvent")
-              if "RenderFrameEvent" in s: s = add_import(s, "net.neoforged.neoforge.client.event.RenderFrameEvent")
-              if "FinalizeSpawnEvent" in s: s = add_import(s, "net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent")
-              if "EntityTickEvent" in s: s = add_import(s, "net.neoforged.neoforge.event.tick.EntityTickEvent")
-              if "RenderGuiLayerEvent" in s: s = add_import(s, "net.neoforged.neoforge.client.event.RenderGuiLayerEvent")
-              if "DeferredHolder" in s: s = add_import(s, "net.neoforged.neoforge.registries.DeferredHolder")
-              if "CollisionContext.empty()" in s: s = add_import(s, "net.minecraft.world.phys.CollisionContext")
-              if "ChunkStatus" in s: s = add_import(s, "net.minecraft.world.level.chunk.status.ChunkStatus")
+              if "BuiltInRegistries" in s: s = add_import(s, "net.minecraft.core.registries.BuiltInRegistries")
+              if "IMenuTypeExtension" in s: s = add_import(s, "net.neoforged.neoforge.common.extensions.IMenuTypeExtension")
+              if "ResourceLocation" in s and "import net.minecraft.resources.ResourceLocation;" not in s:
+                  s = add_import(s, "net.minecraft.resources.ResourceLocation")
 
               if s != orig:
                   p.write_text(s, encoding="utf-8")
                   print("Patched:", p)
 
-          # 3. 修 NukeBlock codec
+          # 3. 个别文件精确修复
+          # ChristmasHat 签名
+          p = base / "ChristmasHat.java"
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              s = re.sub(r'@Override\s+public\s+void\s+appendHoverText\s*\([^)]*\)\s*\{',
+                         '@Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {', s)
+              p.write_text(s, encoding="utf-8")
+
+          # NukeBlock 构造函数 + use
           p = base / "NukeBlock.java"
           if p.exists():
               s = p.read_text(encoding="utf-8")
-              if "codec()" not in s:
+              if "public NukeBlock(Properties" not in s:
                   s = s.replace("public final class NukeBlock extends BaseEntityBlock {",
-                                "public final class NukeBlock extends BaseEntityBlock {\n    @Override protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() { return simpleCodec(NukeBlock::new); }")
-                  p.write_text(s, encoding="utf-8")
-
-          # 4. 修 ScarData computeIfAbsent
-          p = base / "ScarData.java"
-          if p.exists():
-              s = p.read_text(encoding="utf-8")
-              s = s.replace("public final class ScarData extends SavedData {",
-                            "public final class ScarData extends SavedData {\n    public static final SavedData.Factory<ScarData> FACTORY = new SavedData.Factory<>(ScarData::new, ScarData::load, null);")
-              s = re.sub(r'l\.getDataStorage\(\)\.computeIfAbsent\([^;]+\);', 'l.getDataStorage().computeIfAbsent(ScarData.FACTORY, "gocdp_scars");', s)
+                                "public final class NukeBlock extends BaseEntityBlock {\n    public NukeBlock(Properties properties) { super(properties); }")
+              s = re.sub(r'@Override\s+public\s+InteractionResult\s+use\s*\([^)]*\)\s*\{',
+                         '@Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {', s)
               p.write_text(s, encoding="utf-8")
 
-          # 5. 修 GeneratedMod 构造与配置注册
-          p = base / "GeneratedMod.java"
+          # NukeRegistry IForgeMenuType
+          p = base / "NukeRegistry.java"
           if p.exists():
               s = p.read_text(encoding="utf-8")
-              s = re.sub(r'public\s+GeneratedMod\s*\(\s*\)\s*\{', 'public GeneratedMod(net.neoforged.fml.ModContainer modContainer) {', s)
-              s = s.replace("ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, RitualConfig.COMMON);", "modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, RitualConfig.COMMON);")
-              s = s.replace("ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, RitualConfig.CLIENT);", "modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, RitualConfig.CLIENT);")
-              s = re.sub(r'net\.minecraftforge\.fml\.javafmlmod\.FMLJavaModLoadingContext\.get\(\)\.getModEventBus\(\)', 'modContainer.getEventBus()', s)
+              s = s.replace("IForgeMenuType.create", "IMenuTypeExtension.create")
               p.write_text(s, encoding="utf-8")
 
-          # 6. 修 RitualBuffers
-          p = base / "client/RitualBuffers.java"
-          if p.exists():
-              s = p.read_text(encoding="utf-8")
-              s = s.replace("new BufferBuilder(131072)", "new com.mojang.blaze3d.vertex.ByteBufferBuilder(131072)")
-              s = s.replace("target.addVertex(positions[i][0], positions[i][1], positions[i][2])",
-                            "target.addVertex((float)positions[i][0], (float)positions[i][1], (float)positions[i][2])")
-              if "setNormal(float" not in s and "EmissiveVertices" in s:
-                  s = s.replace("private static final class EmissiveVertices implements VertexConsumer {",
-                                "private static final class EmissiveVertices implements VertexConsumer {\n        @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }\n        @Override public VertexConsumer setNormal(net.minecraft.client.renderer.block.ModelBlockRenderer.Pose pose, float x, float y, float z) { return this; }")
-              p.write_text(s, encoding="utf-8")
-
-          # 7. 修 ScarIsolation 取消事件
-          p = base / "ScarIsolation.java"
-          if p.exists():
-              s = p.read_text(encoding="utf-8")
-              s = s.replace("if(e.isCancelable()&&e.getEntity() instanceof ServerPlayer p&&p.getPersistentData().contains(KEY))e.setCanceled(true);",
-                            "if(e.getEntity() instanceof ServerPlayer p && p.getPersistentData().contains(KEY)) { if (e instanceof net.neoforged.bus.api.ICancellableEvent ce) ce.setCanceled(true); }")
-              p.write_text(s, encoding="utf-8")
-
-          # 8. 修 RitualRenderer 的 Matrix4fStack
-          p = base / "client/RitualRenderer.java"
-          if p.exists():
-              s = p.read_text(encoding="utf-8")
-              s = s.replace("PoseStack modelView = RenderSystem.getModelViewStack();", "org.joml.Matrix4fStack modelView = RenderSystem.getModelViewStack();")
-              s = s.replace("modelView.pushPose();", "modelView.pushMatrix();")
-              s = s.replace("modelView.popPose();", "modelView.popMatrix();")
-              p.write_text(s, encoding="utf-8")
-
-          # 9. 修 NukeClient 模型注册
+          # NukeClient 菜单注册
           p = base / "client/NukeClient.java"
           if p.exists():
               s = p.read_text(encoding="utf-8")
-              s = s.replace('event.register("nuke_bbmodel", new NukeModelLoader());',
-                            'event.register(ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "nuke_bbmodel"), new NukeModelLoader());')
+              s = s.replace("MenuScreens.register(NukeRegistry.NUKE_MENU.get(), NukeScreen::new);",
+                            "// Menu registration moved to RegisterMenuScreensEvent")
+              if "RegisterMenuScreensEvent" not in s:
+                  s = s.replace("public final class NukeClient {",
+                                """public final class NukeClient {
+              @net.neoforged.bus.api.SubscribeEvent
+              public static void registerScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+                  event.register(NukeRegistry.NUKE_MENU.get(), NukeScreen::new);
+              }""")
+              s = add_import(s, "net.minecraft.resources.ResourceLocation")
+              p.write_text(s, encoding="utf-8")
+
+          # RitualBuffers EmissiveVertices
+          p = base / "client/RitualBuffers.java"
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              s = re.sub(r'@Override\s+public VertexConsumer setNormal\(net\.minecraft\.client\.renderer\.block\.ModelBlockRenderer\.Pose[^}]*\}', '', s)
+              if "setUv2(int" not in s:
+                  s = s.replace("private static final class EmissiveVertices implements VertexConsumer {",
+                                """private static final class EmissiveVertices implements VertexConsumer {
+          @Override public VertexConsumer setUv2(int u, int v) { return this; }
+          @Override public VertexConsumer setOverlay(int packedOverlay) { return this; }
+          @Override public VertexConsumer setLight(int packedLight) { return this; }
+          @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }""")
+              p.write_text(s, encoding="utf-8")
+
+          # ScarData Factory
+          p = base / "ScarData.java"
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              s = s.replace("new SavedData.Factory<>(ScarData::new, ScarData::load, null)",
+                            "new SavedData.Factory<ScarData>(ScarData::new, (tag, regs) -> ScarData.load(tag), null)")
+              p.write_text(s, encoding="utf-8")
+
+          # NukeBlockEntity withCallback
+          p = base / "NukeBlockEntity.java"
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              s = re.sub(r'\.withCallback\(\([^)]*\)\s*->\s*\{[^}]*\}\);',
+                         '.withCallback((context, success) -> { if (success > 0) feedback.success = true; });', s)
+              p.write_text(s, encoding="utf-8")
+
+          # NukeModelLoader bake 签名
+          p = base / "client/NukeModelLoader.java"
+          if p.exists():
+              s = p.read_text(encoding="utf-8")
+              s = re.sub(r'public BakedModel bake\([^)]*\)\s*\{',
+                         'public BakedModel bake(IGeometryBakingContext context, net.neoforged.neoforge.client.model.baker.ModelBaker baker, java.util.function.Function<net.minecraft.client.resources.model.Material, net.minecraft.client.renderer.texture.TextureAtlasSprite> spriteGetter, net.minecraft.client.resources.model.ModelState modelState, net.minecraft.client.renderer.block.model.ItemOverrides overrides) {', s)
               p.write_text(s, encoding="utf-8")
           PY
 
-      - name: Commit patches v3
+      - name: Commit patches v4
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/main/java
           if ! git diff --cached --quiet; then
-            git commit -m "Auto patch v3 for NeoForge 1.21.1"
+            git commit -m "Auto patch v4 for NeoForge 1.21.1"
             git push
           else
             echo "No changes"
