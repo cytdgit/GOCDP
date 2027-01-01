@@ -71,7 +71,7 @@ public final class RitualRenderer {
             if (mc.level != null && mc.player != null && (!RitualClient.SCENES.isEmpty() || ScarView.visible())) {
                 // 此阶段才是含相机转向的世界视图；只复制，不提前绘制。
                 WORLD_FRAME.capture(event.getPoseStack(), event.getProjectionMatrix(),
-                        RenderSystem.getModelViewStack(), RenderSystem.getVertexSorting(),
+                        toPoseStack(RenderSystem.getModelViewStack()), RenderSystem.getVertexSorting(),
                         mc.level, event.getCamera(), event.getRenderTick());
             }
             return;
@@ -96,8 +96,7 @@ public final class RitualRenderer {
         modelView.pushMatrix();
         try {
             RenderSystem.setProjectionMatrix(WORLD_FRAME.projection(), WORLD_FRAME.sorting());
-            PoseStack _mv2 = new PoseStack(); _mv2.mulPose(new org.joml.Matrix4f(modelView));
-            WORLD_FRAME.restoreModelView(_mv2);
+            WORLD_FRAME.restoreModelView(toPoseStack(modelView));
             RenderSystem.applyModelViewMatrix();
             renderScenes(event, mc, WORLD_FRAME.pose(), true);
         } finally {
@@ -986,4 +985,9 @@ public final class RitualRenderer {
     }
 
     private RitualRenderer() { }
+private static PoseStack toPoseStack(org.joml.Matrix4f m) {
+    PoseStack ps = new PoseStack();
+    ps.last().pose().mul(m);
+    return ps;
+    }
 }
