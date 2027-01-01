@@ -1,6 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-import cn.blockforge.generated.gocdeploygocdeploygocd.compat.PacketDistributor;
+
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.compat.PacketDistributor;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.*;
 import net.minecraft.commands.Commands;
@@ -244,7 +245,7 @@ public final class ScarData extends SavedData {
         }
     }
     @SubscribeEvent(priority=net.neoforged.bus.api.EventPriority.LOWEST)
-    public static void joined(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event){
+    public static void joined(PlayerEvent event){
         if((event instanceof net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent ||
             event instanceof net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent ||
             event instanceof net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent) && event.getEntity() instanceof ServerPlayer p)
@@ -326,4 +327,9 @@ public final class ScarData extends SavedData {
                         return count;
                     })))));
     }
+
+    @SubscribeEvent public static void onJoinedLoggedIn(PlayerEvent.PlayerLoggedInEvent event) { joined(event); }
+    @SubscribeEvent public static void onJoinedDimension(PlayerEvent.PlayerChangedDimensionEvent event) { joined(event); }
+    @SubscribeEvent public static void onJoinedRespawn(PlayerEvent.PlayerRespawnEvent event) { joined(event); }
+
 }
