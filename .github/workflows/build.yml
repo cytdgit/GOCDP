@@ -1,0 +1,349 @@
+name: Auto Migrate and Build 1.21.1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  migrate-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1.21.1-neoforge
+
+      - name: Auto migrate Java code to NeoForge 1.21.1
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+
+          compat = pathlib.Path("src/main/java/cn/blockforge/generated/gocdeploygocdeploygocd/compat")
+          compat.mkdir(parents=True, exist_ok=True)
+
+          (compat / "NetworkDirection.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
+          public enum NetworkDirection {
+              PLAY_TO_SERVER, PLAY_TO_CLIENT, LOGIN_TO_SERVER, LOGIN_TO_CLIENT
+          }
+          """)
+
+          (compat / "NetworkEvent.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
+          import net.neoforged.neoforge.network.handling.IPayloadContext;
+          public class NetworkEvent {
+              public static class Context {
+                  private final IPayloadContext ctx;
+                  private final NetworkDirection direction;
+                  public Context(IPayloadContext ctx, NetworkDirection direction) {
+                      this.ctx = ctx;
+                      this.direction = direction;
+                  }
+                  public void enqueueWork(Runnable runnable) { ctx.enqueueWork(runnable); }
+                  public void setPacketHandled(boolean handled) {}
+                  public NetworkDirection getDirection() { return direction; }
+              }
+          }
+          """)
+
+          (compat / "PacketDistributor.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
+          import java.util.function.Supplier;
+          import net.minecraft.resources.ResourceKey;
+          import net.minecraft.server.level.ServerPlayer;
+          import net.minecraft.world.level.Level;
+
+          public class PacketDistributor {
+              public interface PacketTarget {
+                  void send(SimpleChannel channel, Object msg);
+              }
+              public static final TargetWithPlayer PLAYER = new TargetWithPlayer();
+              public static final TargetWithDimension DIMENSION = new TargetWithDimension();
+              public static final TargetNoArg ALL = new TargetNoArg(0);
+              public static final TargetNoArg SERVER = new TargetNoArg(1);
+
+              public static class TargetWithPlayer {
+                  public PacketTarget with(Supplier<ServerPlayer> player) {
+                      return (ch, msg) -> { ServerPlayer p = player.get(); if (p != null) ch.sendToPlayer(p, msg); };
+                  }
+              }
+              public static class TargetWithDimension {
+                  public PacketTarget with(Supplier<ResourceKey<Level>> dim) {
+                      return (ch, msg) -> ch.sendToDimension(dim.get(), msg);
+                  }
+              }
+              public static class TargetNoArg {
+                  private final int mode;
+                  public TargetNoArg(int mode) { this.mode = mode; }
+                  public PacketTarget noArg() {
+                      return (ch, msg) -> { if (mode == 0) ch.sendToAll(msg); else ch.sendToServer(msg); };
+                  }
+              }
+          }
+          """)
+
+          (compat / "NetworkRegistry.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
+          import java.util.function.Predicate;
+          import java.util.function.Supplier;
+          import net.minecraft.resources.ResourceLocation;
+          public class NetworkRegistry {
+              public static SimpleChannel newSimpleChannel(ResourceLocation name, Supplier<String> version, Predicate<String> clientAccepted, Predicate<String> serverAccepted) {
+                  return new SimpleChannel();
+              }
+          }
+          """)
+
+          (compat / "SimpleChannel.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
+          import java.util.*;
+          import java.util.function.*;
+          import net.minecraft.network.FriendlyByteBuf;
+          import net.minecraft.resources.ResourceKey;
+          import net.minecraft.server.MinecraftServer;
+          import net.minecraft.server.level.ServerPlayer;
+          import net.minecraft.world.level.Level;
+          import net.neoforged.neoforge.network.PacketDistributor;
+          import net.neoforged.neoforge.server.ServerLifecycleHooks;
+
+          public class SimpleChannel {
+              public static final List<SimpleChannel> ALL_CHANNELS = new ArrayList<>();
+              public final int channelId;
+              public final Map<Integer, Registered> messages = new HashMap<>();
+              public final Map<Class<?>, Registered> classMessages = new HashMap<>();
+
+              public static class Registered {
+                  public final int id;
+                  public final Class<?> clazz;
+                  public final BiConsumer<Object, FriendlyByteBuf> encoder;
+                  public final BiConsumer<Object, FriendlyByteBuf> decoder;
+                  public final BiConsumer<Object, Supplier<NetworkEvent.Context>> handler;
+                  public Registered(int id, Class<?> clazz, BiConsumer<Object, FriendlyByteBuf> encoder, BiConsumer<Object, FriendlyByteBuf> decoder, BiConsumer<Object, Supplier<NetworkEvent.Context>> handler) {
+                      this.id = id; this.clazz = clazz; this.encoder = encoder; this.decoder = decoder; this.handler = handler;
+                  }
+                  public Object decode(FriendlyByteBuf buf) {
+                      try {
+                          Object msg = clazz.getDeclaredConstructor().newInstance();
+                          decoder.accept(msg, buf);
+                          return msg;
+                      } catch (Exception e) { throw new RuntimeException("Decode failed for " + clazz, e); }
+                  }
+              }
+
+              public SimpleChannel() {
+                  this.channelId = ALL_CHANNELS.size();
+                  ALL_CHANNELS.add(this);
+              }
+
+              @SuppressWarnings("unchecked")
+              public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, BiConsumer<MSG, FriendlyByteBuf> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler) {
+                  Registered r = new Registered(id, clazz,
+                      (msg, buf) -> encoder.accept((MSG) msg, buf),
+                      (msg, buf) -> decoder.accept((MSG) msg, buf),
+                      (msg, ctx) -> handler.accept((MSG) msg, ctx));
+                  messages.put(id, r);
+                  classMessages.put(clazz, r);
+                  return this;
+              }
+
+              public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, BiConsumer<MSG, FriendlyByteBuf> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler, Optional<NetworkDirection> direction) {
+                  return registerMessage(id, clazz, encoder, decoder, handler);
+              }
+
+              public <MSG> void sendToServer(MSG msg) {
+                  Registered r = classMessages.get(msg.getClass());
+                  if (r != null) PacketDistributor.sendToServer(new ShimPayload(ShimPayload.TYPE_C2S, channelId, r.id, msg));
+              }
+              public <MSG> void sendToAll(MSG msg) {
+                  Registered r = classMessages.get(msg.getClass());
+                  if (r != null) PacketDistributor.sendToAllPlayers(new ShimPayload(ShimPayload.TYPE_S2C, channelId, r.id, msg));
+              }
+              public <MSG> void sendToPlayer(ServerPlayer player, MSG msg) {
+                  Registered r = classMessages.get(msg.getClass());
+                  if (r != null) PacketDistributor.sendToPlayer(player, new ShimPayload(ShimPayload.TYPE_S2C, channelId, r.id, msg));
+              }
+              public <MSG> void sendToDimension(ResourceKey<Level> dim, MSG msg) {
+                  Registered r = classMessages.get(msg.getClass());
+                  if (r == null) return;
+                  MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+                  if (server != null) {
+                      for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+                          if (p.level().dimension().equals(dim)) {
+                              PacketDistributor.sendToPlayer(p, new ShimPayload(ShimPayload.TYPE_S2C, channelId, r.id, msg));
+                          }
+                      }
+                  }
+              }
+              public <MSG> void send(PacketDistributor.PacketTarget target, MSG msg) {
+                  target.send(this, msg);
+              }
+          }
+          """)
+
+          (compat / "ShimPayload.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
+          import java.util.function.Supplier;
+          import net.minecraft.network.RegistryFriendlyByteBuf;
+          import net.minecraft.network.codec.StreamCodec;
+          import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+          import net.minecraft.resources.ResourceLocation;
+          import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+          public record ShimPayload(CustomPacketPayload.Type<ShimPayload> type, int channelId, int msgId, Object data) implements CustomPacketPayload {
+              public static final CustomPacketPayload.Type<ShimPayload> TYPE_C2S = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("gocdeploy_gocdeploy_gocd", "shim_c2s"));
+              public static final CustomPacketPayload.Type<ShimPayload> TYPE_S2C = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("gocdeploy_gocdeploy_gocd", "shim_s2c"));
+
+              @Override
+              public CustomPacketPayload.Type<? extends CustomPacketPayload> type() { return type; }
+
+              public void encode(RegistryFriendlyByteBuf buf) {
+                  buf.writeVarInt(channelId);
+                  buf.writeVarInt(msgId);
+                  SimpleChannel ch = SimpleChannel.ALL_CHANNELS.get(channelId);
+                  SimpleChannel.Registered r = ch.messages.get(msgId);
+                  r.encoder.accept(data, buf);
+              }
+
+              public static ShimPayload decode(RegistryFriendlyByteBuf buf, CustomPacketPayload.Type<ShimPayload> type) {
+                  int chId = buf.readVarInt();
+                  int msgId = buf.readVarInt();
+                  SimpleChannel ch = SimpleChannel.ALL_CHANNELS.get(chId);
+                  SimpleChannel.Registered r = ch.messages.get(msgId);
+                  Object msg = r.decode(buf);
+                  return new ShimPayload(type, chId, msgId, msg);
+              }
+
+              public static final StreamCodec<RegistryFriendlyByteBuf, ShimPayload> CODEC_C2S =
+                  StreamCodec.ofMember(ShimPayload::encode, buf -> decode(buf, TYPE_C2S));
+              public static final StreamCodec<RegistryFriendlyByteBuf, ShimPayload> CODEC_S2C =
+                  StreamCodec.ofMember(ShimPayload::encode, buf -> decode(buf, TYPE_S2C));
+
+              public static void dispatch(ShimPayload payload, IPayloadContext ctx, NetworkDirection dir) {
+                  SimpleChannel ch = SimpleChannel.ALL_CHANNELS.get(payload.channelId());
+                  SimpleChannel.Registered r = ch.messages.get(payload.msgId());
+                  r.handler.accept(payload.data(), () -> new NetworkEvent.Context(ctx, dir));
+              }
+          }
+          """)
+
+          (compat / "NetworkBootstrap.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
+          import net.neoforged.bus.api.SubscribeEvent;
+          import net.neoforged.fml.common.EventBusSubscriber;
+          import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+          import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+          @EventBusSubscriber(modid = "gocdeploy_gocdeploy_gocd")
+          public class NetworkBootstrap {
+              @SubscribeEvent
+              public static void onRegister(RegisterPayloadHandlersEvent event) {
+                  PayloadRegistrar registrar = event.registrar("1");
+                  registrar.playToServer(ShimPayload.TYPE_C2S, ShimPayload.CODEC_C2S, (p, c) -> ShimPayload.dispatch(p, c, NetworkDirection.PLAY_TO_SERVER));
+                  registrar.playToClient(ShimPayload.TYPE_S2C, ShimPayload.CODEC_S2C, (p, c) -> ShimPayload.dispatch(p, c, NetworkDirection.PLAY_TO_CLIENT));
+              }
+          }
+          """)
+
+          root = pathlib.Path("src/main/java")
+          replacements = [
+              ("net.minecraftforge.api.distmarker", "net.neoforged.api.distmarker"),
+              ("net.minecraftforge.eventbus.api", "net.neoforged.bus.api"),
+              ("net.minecraftforge.fml.common.Mod.EventBusSubscriber", "net.neoforged.fml.common.EventBusSubscriber"),
+              ("net.minecraftforge.fml.common.Mod", "net.neoforged.fml.common.Mod"),
+              ("net.minecraftforge.fml.common", "net.neoforged.fml.common"),
+              ("net.minecraftforge.fml.config", "net.neoforged.fml.config"),
+              ("net.minecraftforge.fml.util", "net.neoforged.fml.util"),
+              ("net.minecraftforge.fml.ModLoadingContext", "net.neoforged.fml.ModLoadingContext"),
+              ("net.minecraftforge.common.ForgeConfigSpec", "net.neoforged.neoforge.common.ModConfigSpec"),
+              ("ForgeConfigSpec", "ModConfigSpec"),
+              ("net.minecraftforge.common.Tags", "net.neoforged.neoforge.common.Tags"),
+              ("net.minecraftforge.client.model.geometry", "net.neoforged.neoforge.client.model.geometry"),
+              ("net.minecraftforge.client.model.pipeline", "net.neoforged.neoforge.client.model.pipeline"),
+              ("net.minecraftforge.client.event", "net.neoforged.neoforge.client.event"),
+              ("net.minecraftforge.event", "net.neoforged.neoforge.event"),
+              ("net.minecraftforge.network.NetworkHooks", "net.neoforged.neoforge.network.NetworkHooks"),
+              ("net.minecraftforge.network.PacketDistributor", "cn.blockforge.generated.gocdeploygocdeploygocd.compat.PacketDistributor"),
+              ("net.minecraftforge.network.simple.SimpleChannel", "cn.blockforge.generated.gocdeploygocdeploygocd.compat.SimpleChannel"),
+              ("net.minecraftforge.network.NetworkRegistry", "cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkRegistry"),
+              ("net.minecraftforge.network.NetworkEvent", "cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkEvent"),
+              ("net.minecraftforge.network.NetworkDirection", "cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkDirection"),
+              ("net.minecraftforge.network", "cn.blockforge.generated.gocdeploygocdeploygocd.compat"),
+          ]
+
+          def add_import(s, imp):
+              if f"import {imp};" in s:
+                  return s
+              m = re.search(r'^package\s+[^;]+;\s*', s, re.M)
+              if m:
+                  return s[:m.end()] + f"\nimport {imp};" + s[m.end():]
+              return f"import {imp};\n" + s
+
+          for p in root.rglob("*.java"):
+              if "/compat/" in str(p).replace("\\", "/"):
+                  continue
+              s = p.read_text(encoding="utf-8", errors="ignore")
+              orig = s
+
+              for a, b in replacements:
+                  s = s.replace(a, b)
+
+              s = s.replace("@Mod.EventBusSubscriber", "@EventBusSubscriber")
+              s = s.replace("Mod.EventBusSubscriber", "EventBusSubscriber")
+              s = re.sub(r',\s*bus\s*=\s*(?:Mod\.)?EventBusSubscriber\.Bus\.MOD', '', s)
+
+              s = s.replace("TickEvent.ServerTickEvent", "ServerTickEvent")
+              s = s.replace("TickEvent.ClientTickEvent", "ClientTickEvent")
+              s = s.replace("TickEvent.RenderTickEvent", "RenderFrameEvent")
+              s = re.sub(r'import\s+net\.neoforged\.neoforge\.event\.TickEvent;\s*', '', s)
+
+              if "ServerTickEvent" in s:
+                  s = add_import(s, "net.neoforged.neoforge.event.tick.ServerTickEvent")
+              if "ClientTickEvent" in s:
+                  s = add_import(s, "net.neoforged.neoforge.client.event.ClientTickEvent")
+              if "RenderFrameEvent" in s:
+                  s = add_import(s, "net.neoforged.neoforge.client.event.RenderFrameEvent")
+              if "@EventBusSubscriber" in s:
+                  s = add_import(s, "net.neoforged.fml.common.EventBusSubscriber")
+              if "SubscribeEvent" in s:
+                  s = add_import(s, "net.neoforged.bus.api.SubscribeEvent")
+              if "Dist." in s:
+                  s = add_import(s, "net.neoforged.api.distmarker.Dist")
+
+              if s != orig:
+                  p.write_text(s, encoding="utf-8")
+                  print("Migrated:", p)
+          PY
+
+      - name: Commit migrated code
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/main/java
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto migrate to NeoForge 1.21.1"
+            git push
+          else
+            echo "No changes to commit"
+          fi
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: |
+          gradle wrapper --gradle-version 8.10.2
+          chmod +x gradlew
+          ./gradlew compileJava --no-daemon 2>&1 | tee build.log || true
+          echo "=== REMAINING ERRORS ==="
+          grep -n "error:" build.log | head -n 80 || true
+          ./gradlew build --no-daemon --stacktrace
+
+      - name: Upload JAR
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gocdp-1.21.1-jar
+          path: |
+            build/libs/*.jar
+            build.log
+          if-no-files-found: ignore
