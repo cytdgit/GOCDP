@@ -50,7 +50,7 @@ public final class ScarData extends SavedData {
                 Component.literal(warning).withStyle(net.minecraft.ChatFormatting.RED,net.minecraft.ChatFormatting.BOLD),false);
         };
         var type=ObfuscationReflectionHelper.findMethod(GameRules.BooleanValue.class,"create",boolean.class,java.util.function.BiConsumer.class).invoke(null,false,callback);
-        return (GameRules.Key<GameRules.BooleanValue>)ObfuscationReflectionHelper.findMethod(GameRules.class,"m_46189_",
+        return (GameRules.Key<GameRules.BooleanValue>)ObfuscationReflectionHelper.findMethod(GameRules.class,"register",
                     String.class,GameRules.Category.class,GameRules.Type.class).invoke(null,name,GameRules.Category.MISC,type);
     }
     static void register(){
