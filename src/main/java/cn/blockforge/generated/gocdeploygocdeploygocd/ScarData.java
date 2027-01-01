@@ -244,7 +244,7 @@ public final class ScarData extends SavedData {
         }
     }
     @SubscribeEvent(priority=net.neoforged.bus.api.EventPriority.LOWEST)
-    public static void joined(net.neoforged.neoforge.event.entity.player.PlayerEvent event){
+    public static void joined(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event){
         if((event instanceof net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent ||
             event instanceof net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent ||
             event instanceof net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent) && event.getEntity() instanceof ServerPlayer p)
