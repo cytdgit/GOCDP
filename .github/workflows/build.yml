@@ -1,4 +1,4 @@
-name: Auto Migrate and Build 1.21.1
+name: Auto Migrate Build v2
 
 on:
   workflow_dispatch:
@@ -14,14 +14,16 @@ jobs:
         with:
           ref: 1.21.1-neoforge
 
-      - name: Auto migrate Java code to NeoForge 1.21.1
+      - name: Auto patch v2 for NeoForge 1.21.1
         run: |
           python3 - <<'PY'
           import pathlib, re
 
-          compat = pathlib.Path("src/main/java/cn/blockforge/generated/gocdeploygocdeploygocd/compat")
+          base = pathlib.Path("src/main/java/cn/blockforge/generated/gocdeploygocdeploygocd")
+          compat = base / "compat"
           compat.mkdir(parents=True, exist_ok=True)
 
+          # 1. 重写兼容层，修复上一版的小错误
           (compat / "NetworkDirection.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
           public enum NetworkDirection {
               PLAY_TO_SERVER, PLAY_TO_CLIENT, LOGIN_TO_SERVER, LOGIN_TO_CLIENT
@@ -29,18 +31,21 @@ jobs:
           """)
 
           (compat / "NetworkEvent.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
+          import net.minecraft.server.level.ServerPlayer;
           import net.neoforged.neoforge.network.handling.IPayloadContext;
           public class NetworkEvent {
               public static class Context {
                   private final IPayloadContext ctx;
                   private final NetworkDirection direction;
                   public Context(IPayloadContext ctx, NetworkDirection direction) {
-                      this.ctx = ctx;
-                      this.direction = direction;
+                      this.ctx = ctx; this.direction = direction;
                   }
                   public void enqueueWork(Runnable runnable) { ctx.enqueueWork(runnable); }
                   public void setPacketHandled(boolean handled) {}
                   public NetworkDirection getDirection() { return direction; }
+                  public ServerPlayer getSender() {
+                      return ctx.player() instanceof ServerPlayer p ? p : null;
+                  }
               }
           }
           """)
@@ -48,8 +53,10 @@ jobs:
           (compat / "PacketDistributor.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
           import java.util.function.Supplier;
           import net.minecraft.resources.ResourceKey;
+          import net.minecraft.server.MinecraftServer;
           import net.minecraft.server.level.ServerPlayer;
           import net.minecraft.world.level.Level;
+          import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
           public class PacketDistributor {
               public interface PacketTarget {
@@ -99,7 +106,6 @@ jobs:
           import net.minecraft.server.MinecraftServer;
           import net.minecraft.server.level.ServerPlayer;
           import net.minecraft.world.level.Level;
-          import net.neoforged.neoforge.network.PacketDistributor;
           import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
           public class SimpleChannel {
@@ -112,18 +118,12 @@ jobs:
                   public final int id;
                   public final Class<?> clazz;
                   public final BiConsumer<Object, FriendlyByteBuf> encoder;
-                  public final BiConsumer<Object, FriendlyByteBuf> decoder;
+                  public final Function<FriendlyByteBuf, Object> decoder;
                   public final BiConsumer<Object, Supplier<NetworkEvent.Context>> handler;
-                  public Registered(int id, Class<?> clazz, BiConsumer<Object, FriendlyByteBuf> encoder, BiConsumer<Object, FriendlyByteBuf> decoder, BiConsumer<Object, Supplier<NetworkEvent.Context>> handler) {
+                  public Registered(int id, Class<?> clazz, BiConsumer<Object, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, Object> decoder, BiConsumer<Object, Supplier<NetworkEvent.Context>> handler) {
                       this.id = id; this.clazz = clazz; this.encoder = encoder; this.decoder = decoder; this.handler = handler;
                   }
-                  public Object decode(FriendlyByteBuf buf) {
-                      try {
-                          Object msg = clazz.getDeclaredConstructor().newInstance();
-                          decoder.accept(msg, buf);
-                          return msg;
-                      } catch (Exception e) { throw new RuntimeException("Decode failed for " + clazz, e); }
-                  }
+                  public Object decode(FriendlyByteBuf buf) { return decoder.apply(buf); }
               }
 
               public SimpleChannel() {
@@ -132,31 +132,31 @@ jobs:
               }
 
               @SuppressWarnings("unchecked")
-              public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, BiConsumer<MSG, FriendlyByteBuf> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler) {
+              public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, MSG> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler) {
                   Registered r = new Registered(id, clazz,
                       (msg, buf) -> encoder.accept((MSG) msg, buf),
-                      (msg, buf) -> decoder.accept((MSG) msg, buf),
+                      buf -> decoder.apply(buf),
                       (msg, ctx) -> handler.accept((MSG) msg, ctx));
                   messages.put(id, r);
                   classMessages.put(clazz, r);
                   return this;
               }
 
-              public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, BiConsumer<MSG, FriendlyByteBuf> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler, Optional<NetworkDirection> direction) {
+              public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, MSG> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler, Optional<NetworkDirection> direction) {
                   return registerMessage(id, clazz, encoder, decoder, handler);
               }
 
               public <MSG> void sendToServer(MSG msg) {
                   Registered r = classMessages.get(msg.getClass());
-                  if (r != null) PacketDistributor.sendToServer(new ShimPayload(ShimPayload.TYPE_C2S, channelId, r.id, msg));
+                  if (r != null) net.neoforged.neoforge.network.PacketDistributor.sendToServer(new ShimPayload(ShimPayload.TYPE_C2S, channelId, r.id, msg));
               }
               public <MSG> void sendToAll(MSG msg) {
                   Registered r = classMessages.get(msg.getClass());
-                  if (r != null) PacketDistributor.sendToAllPlayers(new ShimPayload(ShimPayload.TYPE_S2C, channelId, r.id, msg));
+                  if (r != null) net.neoforged.neoforge.network.PacketDistributor.sendToAllPlayers(new ShimPayload(ShimPayload.TYPE_S2C, channelId, r.id, msg));
               }
               public <MSG> void sendToPlayer(ServerPlayer player, MSG msg) {
                   Registered r = classMessages.get(msg.getClass());
-                  if (r != null) PacketDistributor.sendToPlayer(player, new ShimPayload(ShimPayload.TYPE_S2C, channelId, r.id, msg));
+                  if (r != null) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new ShimPayload(ShimPayload.TYPE_S2C, channelId, r.id, msg));
               }
               public <MSG> void sendToDimension(ResourceKey<Level> dim, MSG msg) {
                   Registered r = classMessages.get(msg.getClass());
@@ -165,7 +165,7 @@ jobs:
                   if (server != null) {
                       for (ServerPlayer p : server.getPlayerList().getPlayers()) {
                           if (p.level().dimension().equals(dim)) {
-                              PacketDistributor.sendToPlayer(p, new ShimPayload(ShimPayload.TYPE_S2C, channelId, r.id, msg));
+                              net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new ShimPayload(ShimPayload.TYPE_S2C, channelId, r.id, msg));
                           }
                       }
                   }
@@ -177,7 +177,6 @@ jobs:
           """)
 
           (compat / "ShimPayload.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
-          import java.util.function.Supplier;
           import net.minecraft.network.RegistryFriendlyByteBuf;
           import net.minecraft.network.codec.StreamCodec;
           import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -189,7 +188,7 @@ jobs:
               public static final CustomPacketPayload.Type<ShimPayload> TYPE_S2C = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("gocdeploy_gocdeploy_gocd", "shim_s2c"));
 
               @Override
-              public CustomPacketPayload.Type<? extends CustomPacketPayload> type() { return type; }
+              public CustomPacketPayload.Type<ShimPayload> type() { return type; }
 
               public void encode(RegistryFriendlyByteBuf buf) {
                   buf.writeVarInt(channelId);
@@ -238,86 +237,80 @@ jobs:
           }
           """)
 
-          root = pathlib.Path("src/main/java")
-          replacements = [
-              ("net.minecraftforge.api.distmarker", "net.neoforged.api.distmarker"),
-              ("net.minecraftforge.eventbus.api", "net.neoforged.bus.api"),
-              ("net.minecraftforge.fml.common.Mod.EventBusSubscriber", "net.neoforged.fml.common.EventBusSubscriber"),
-              ("net.minecraftforge.fml.common.Mod", "net.neoforged.fml.common.Mod"),
-              ("net.minecraftforge.fml.common", "net.neoforged.fml.common"),
-              ("net.minecraftforge.fml.config", "net.neoforged.fml.config"),
-              ("net.minecraftforge.fml.util", "net.neoforged.fml.util"),
-              ("net.minecraftforge.fml.ModLoadingContext", "net.neoforged.fml.ModLoadingContext"),
-              ("net.minecraftforge.common.ForgeConfigSpec", "net.neoforged.neoforge.common.ModConfigSpec"),
-              ("ForgeConfigSpec", "ModConfigSpec"),
-              ("net.minecraftforge.common.Tags", "net.neoforged.neoforge.common.Tags"),
-              ("net.minecraftforge.client.model.geometry", "net.neoforged.neoforge.client.model.geometry"),
-              ("net.minecraftforge.client.model.pipeline", "net.neoforged.neoforge.client.model.pipeline"),
-              ("net.minecraftforge.client.event", "net.neoforged.neoforge.client.event"),
-              ("net.minecraftforge.event", "net.neoforged.neoforge.event"),
-              ("net.minecraftforge.network.NetworkHooks", "net.neoforged.neoforge.network.NetworkHooks"),
-              ("net.minecraftforge.network.PacketDistributor", "cn.blockforge.generated.gocdeploygocdeploygocd.compat.PacketDistributor"),
-              ("net.minecraftforge.network.simple.SimpleChannel", "cn.blockforge.generated.gocdeploygocdeploygocd.compat.SimpleChannel"),
-              ("net.minecraftforge.network.NetworkRegistry", "cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkRegistry"),
-              ("net.minecraftforge.network.NetworkEvent", "cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkEvent"),
-              ("net.minecraftforge.network.NetworkDirection", "cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkDirection"),
-              ("net.minecraftforge.network", "cn.blockforge.generated.gocdeploygocdeploygocd.compat"),
-          ]
-
-          def add_import(s, imp):
-              if f"import {imp};" in s:
-                  return s
-              m = re.search(r'^package\s+[^;]+;\s*', s, re.M)
-              if m:
-                  return s[:m.end()] + f"\nimport {imp};" + s[m.end():]
-              return f"import {imp};\n" + s
-
-          for p in root.rglob("*.java"):
+          # 2. 全局批量修补
+          for p in pathlib.Path("src/main/java").rglob("*.java"):
               if "/compat/" in str(p).replace("\\", "/"):
                   continue
               s = p.read_text(encoding="utf-8", errors="ignore")
               orig = s
 
-              for a, b in replacements:
+              repls = [
+                  ("net.minecraftforge.fml.event.lifecycle", "net.neoforged.fml.event.lifecycle"),
+                  ("net.minecraftforge.registries.ForgeRegistries", "net.minecraft.core.registries.BuiltInRegistries"),
+                  ("ForgeRegistries.BLOCKS", "BuiltInRegistries.BLOCK"),
+                  ("ForgeRegistries.ITEMS", "BuiltInRegistries.ITEM"),
+                  ("ForgeRegistries.BLOCK_ENTITY_TYPES", "BuiltInRegistries.BLOCK_ENTITY_TYPE"),
+                  ("ForgeRegistries.MENU_TYPES", "BuiltInRegistries.MENU"),
+                  ("net.minecraftforge.registries", "net.neoforged.neoforge.registries"),
+                  ("net.minecraftforge.common.extensions.IForgeMenuType", "net.neoforged.neoforge.common.extensions.IMenuTypeExtension"),
+                  ("net.neoforged.neoforge.network.NetworkHooks", "cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkHooks"),
+                  ("net.minecraftforge.network.NetworkHooks", "cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkHooks"),
+              ]
+              for a, b in repls:
                   s = s.replace(a, b)
 
-              s = s.replace("@Mod.EventBusSubscriber", "@EventBusSubscriber")
-              s = s.replace("Mod.EventBusSubscriber", "EventBusSubscriber")
-              s = re.sub(r',\s*bus\s*=\s*(?:Mod\.)?EventBusSubscriber\.Bus\.MOD', '', s)
+              # ResourceLocation 新写法
+              s = re.sub(r'new\s+ResourceLocation\s*\(([^,]+),\s*([^)]+)\)', r'ResourceLocation.fromNamespaceAndPath(\1, \2)', s)
 
-              s = s.replace("TickEvent.ServerTickEvent", "ServerTickEvent")
-              s = s.replace("TickEvent.ClientTickEvent", "ClientTickEvent")
-              s = s.replace("TickEvent.RenderTickEvent", "RenderFrameEvent")
-              s = re.sub(r'import\s+net\.neoforged\.neoforge\.event\.TickEvent;\s*', '', s)
+              # 去掉旧 TickEvent.Phase 判断
+              s = re.sub(r'if\s*\(\s*event\.phase\s*!=\s*TickEvent\.Phase\.END\s*\)\s*return;', '', s)
+              s = s.replace("TickEvent.Phase.START", "true")
+              s = s.replace("TickEvent.Phase.END", "false")
+              s = re.sub(r'import\s+[^;]*TickEvent;\s*', '', s)
 
-              if "ServerTickEvent" in s:
-                  s = add_import(s, "net.neoforged.neoforge.event.tick.ServerTickEvent")
-              if "ClientTickEvent" in s:
-                  s = add_import(s, "net.neoforged.neoforge.client.event.ClientTickEvent")
-              if "RenderFrameEvent" in s:
-                  s = add_import(s, "net.neoforged.neoforge.client.event.RenderFrameEvent")
-              if "@EventBusSubscriber" in s:
-                  s = add_import(s, "net.neoforged.fml.common.EventBusSubscriber")
-              if "SubscribeEvent" in s:
-                  s = add_import(s, "net.neoforged.bus.api.SubscribeEvent")
-              if "Dist." in s:
-                  s = add_import(s, "net.neoforged.api.distmarker.Dist")
+              # 顶点 API 改名
+              s = re.sub(r'\.vertex\s*\(', '.addVertex(', s)
+              s = re.sub(r'\.color\s*\(', '.setColor(', s)
+              s = re.sub(r'\.endVertex\s*\(\s*\)', '', s)
+
+              # 部分简单修正
+              s = s.replace("public void saveAdditional(CompoundTag tag)", "protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries)")
+              s = s.replace("super.saveAdditional(tag);", "super.saveAdditional(tag, registries);")
+              s = s.replace("public void load(CompoundTag tag)", "public void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries)")
+              s = s.replace("super.load(tag);", "super.loadAdditional(tag, registries);")
 
               if s != orig:
                   p.write_text(s, encoding="utf-8")
-                  print("Migrated:", p)
+                  print("Patched:", p)
+
+          # 3. 补充 NetworkHooks 兼容类
+          (compat / "NetworkHooks.java").write_text("""package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
+          import net.minecraft.core.BlockPos;
+          import net.minecraft.network.chat.Component;
+          import net.minecraft.server.level.ServerPlayer;
+          import net.minecraft.world.MenuProvider;
+
+          public class NetworkHooks {
+              public static void openScreen(ServerPlayer player, MenuProvider provider, BlockPos pos) {
+                  player.openMenu(provider, pos);
+              }
+              public static void openScreen(ServerPlayer player, MenuProvider provider) {
+                  player.openMenu(provider);
+              }
+          }
+          """)
           PY
 
-      - name: Commit migrated code
+      - name: Commit patches
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/main/java
           if ! git diff --cached --quiet; then
-            git commit -m "Auto migrate to NeoForge 1.21.1"
+            git commit -m "Auto patch v2 for NeoForge 1.21.1"
             git push
           else
-            echo "No changes to commit"
+            echo "No changes"
           fi
 
       - name: Set up JDK 21
