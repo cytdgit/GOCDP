@@ -197,11 +197,9 @@ final class StarSea {
         else RenderSystem.disableBlend();
         try{
             RenderSystem.setShader(()->shader);
-            var b=Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
-            b.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION);
-            b.addVertex(-1,-1,0);b.addVertex(1,-1,0);
-            b.addVertex(1,1,0);b.addVertex(-1,1,0);
-            BufferUploader.drawWithShader(b.end());
+            // 新代码
+            var b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+            BufferUploader.drawWithShader(b.buildOrThrow());
         }finally{
             RenderSystem.setShaderTexture(0,previousTexture);
             RenderSystem.setShaderTexture(4,prev4);
