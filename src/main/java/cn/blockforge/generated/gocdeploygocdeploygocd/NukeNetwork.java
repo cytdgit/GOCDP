@@ -18,7 +18,7 @@ import cn.blockforge.generated.gocdeploygocdeploygocd.compat.SimpleChannel;
 public final class NukeNetwork {
     private static final String PROTOCOL = "1";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(GeneratedMod.MOD_ID, "nuke_terminal"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+            ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "nuke_terminal"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
     public static Consumer<Snapshot> clientReceiver = packet -> { };
     public record Input(int container, UUID session, String text) {
         static void encode(Input packet, FriendlyByteBuf buffer) {

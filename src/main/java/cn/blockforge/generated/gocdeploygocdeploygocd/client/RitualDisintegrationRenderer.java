@@ -70,8 +70,8 @@ final class RitualDisintegrationRenderer {
     }
 
     private static void tinted(VertexConsumer out, Matrix4f m, float x, float y, float z, float alpha, int rgb) {
-        out.vertex(m, x, y, z).color(((rgb >> 16) & 255) / 255.0F, ((rgb >> 8) & 255) / 255.0F,
-                (rgb & 255) / 255.0F, RitualTimeline.clamp(alpha)).endVertex();
+        out.addVertex(m, x, y, z).setColor(((rgb >> 16) & 255) / 255.0F, ((rgb >> 8) & 255) / 255.0F,
+                (rgb & 255) / 255.0F, RitualTimeline.clamp(alpha));
     }
     private RitualDisintegrationRenderer() { }
 }

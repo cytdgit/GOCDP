@@ -15,10 +15,10 @@ import static org.lwjgl.opengl.GL30C.*;
 
 /** One immutable pre-work snapshot. The virtual eye moves independently of the isolated spectator. */
 final class StarSea {
-    private static final ResourceLocation NOISE=new ResourceLocation(GeneratedMod.MOD_ID,"textures/effect/star_noise.png");
-    private static final ResourceLocation ATLAS=new ResourceLocation(GeneratedMod.MOD_ID,"textures/effect/galaxy.png");
-    private static final ResourceLocation PAINT=new ResourceLocation(GeneratedMod.MOD_ID,"textures/effect/dream.png");
-    private static final ResourceLocation DETAILS=new ResourceLocation(GeneratedMod.MOD_ID,"textures/effect/ornaments.png");
+    private static final ResourceLocation NOISE=ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "textures/effect/star_noise.png");
+    private static final ResourceLocation ATLAS=ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "textures/effect/galaxy.png");
+    private static final ResourceLocation PAINT=ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "textures/effect/dream.png");
+    private static final ResourceLocation DETAILS=ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "textures/effect/ornaments.png");
     private static TextureTarget memory;
     private static boolean pending;
     private static final RandomSource rng=RandomSource.create();
@@ -199,8 +199,8 @@ final class StarSea {
             RenderSystem.setShader(()->shader);
             var b=Tesselator.getInstance().getBuilder();
             b.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION);
-            b.vertex(-1,-1,0).endVertex();b.vertex(1,-1,0).endVertex();
-            b.vertex(1,1,0).endVertex();b.vertex(-1,1,0).endVertex();
+            b.addVertex(-1,-1,0);b.addVertex(1,-1,0);
+            b.addVertex(1,1,0);b.addVertex(-1,1,0);
             BufferUploader.drawWithShader(b.end());
         }finally{
             RenderSystem.setShaderTexture(0,previousTexture);

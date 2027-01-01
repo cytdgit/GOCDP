@@ -88,10 +88,10 @@ final class RitualBloom {
         }
         RitualRenderTypes.bloom.setSampler("SealLight",texture);
         VertexConsumer out=buffers.getBuffer(RitualRenderTypes.BLOOM);
-        out.vertex(-1,-1,0).color(1F,1F,1F,1F).uv(glow,0).endVertex();
-        out.vertex( 1,-1,0).color(1F,1F,1F,1F).uv(glow,0).endVertex();
-        out.vertex( 1, 1,0).color(1F,1F,1F,1F).uv(glow,0).endVertex();
-        out.vertex(-1, 1,0).color(1F,1F,1F,1F).uv(glow,0).endVertex();
+        out.addVertex(-1,-1,0).setColor(1F,1F,1F,1F).uv(glow,0);
+        out.addVertex( 1,-1,0).setColor(1F,1F,1F,1F).uv(glow,0);
+        out.addVertex( 1, 1,0).setColor(1F,1F,1F,1F).uv(glow,0);
+        out.addVertex(-1, 1,0).setColor(1F,1F,1F,1F).uv(glow,0);
         buffers.endBatch(RitualRenderTypes.BLOOM);
     }
     private RitualBloom() {}

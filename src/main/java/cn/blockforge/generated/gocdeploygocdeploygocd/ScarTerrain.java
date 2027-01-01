@@ -101,7 +101,7 @@ final class ScarTerrain {
     }
     private static Holder<Biome> biome(ServerLevel level,String name){
         return level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(
-                ResourceKey.create(Registries.BIOME,new ResourceLocation(GeneratedMod.MOD_ID,name)));
+                ResourceKey.create(Registries.BIOME,ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, name)));
     }
     void biomes(ServerLevel level,LevelChunk chunk,boolean notify) {
         var land=biome(level,"wasteland");

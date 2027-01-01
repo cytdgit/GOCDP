@@ -19,7 +19,7 @@ import cn.blockforge.generated.gocdeploygocdeploygocd.compat.SimpleChannel;
 public final class RitualNetwork {
     private static final String PROTOCOL = "12";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(GeneratedMod.MOD_ID, "ritual"), () -> PROTOCOL,
+            ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "ritual"), () -> PROTOCOL,
             PROTOCOL::equals, PROTOCOL::equals);
     // 客户端初始化时接入。公共代码不引用客户端类，保证独立服务器安全加载。
     public static Consumer<Snapshot> clientReceiver = packet -> { };

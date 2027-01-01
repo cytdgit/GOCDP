@@ -3,7 +3,7 @@ package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
 
 
-import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.event.RenderFrameEvent;import net.neoforged.neoforge.client.event.ClientTickEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
+import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.event.RenderFrameEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualCameraPath;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualCameraReturn;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualNetwork;
@@ -68,13 +68,13 @@ public final class RitualCameraClient {
     @SubscribeEvent
     public static void tick(ClientTickEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (event.phase == TickEvent.Phase.START && active()) {
+        if (event.phase == true && active()) {
             // 只消耗会改变视点/旁观目标的按键，聊天和Esc不拦截。
             while (mc.options.keyTogglePerspective.consumeClick()) { }
             for (var key : mc.options.keyHotbarSlots) while (key.consumeClick()) { }
             if (mc.screen == null && mc.options.keyInventory.consumeClick()) openInventory();
         }
-        if (event.phase != TickEvent.Phase.END || mc.isPaused()) return;
+        if (event.phase != false || mc.isPaused()) return;
         ticks++;
         if (state == null) return;
         if (mc.player == null || mc.level == null || ticks - received > 100
@@ -85,7 +85,7 @@ public final class RitualCameraClient {
     }
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void render(RenderFrameEvent event) {
-        if (event.phase != TickEvent.Phase.START || !active()) return;
+        if (event.phase != true || !active()) return;
         Minecraft mc = Minecraft.getInstance();
         if (anchor == null) {
             world = mc.level;

@@ -52,7 +52,7 @@ public final class RitualDisintegration {
             Point last = outline(age, source, 0, radius * scale, y);
             for (int step = 1; step <= segments; step++) {
                 Point next = outline(age, source, step / (float) segments, radius * scale, y);
-                out.line(last, next, main ? 0.20F : 0.13F, strength * 0.88F, RitualConvergence.color(source));
+                out.line(last, next, main ? 0.20F : 0.13F, strength * 0.88F, RitualConvergence.setColor(source));
                 last = next;
             }
         }

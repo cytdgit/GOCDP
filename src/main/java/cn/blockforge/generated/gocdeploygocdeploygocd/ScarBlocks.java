@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraftforge.registries.*;
+import net.neoforged.neoforge.registries.*;
 
 /** Ordinary saved blocks only. No ticking block entities, leaf decay, falling ash or fire spread. */
 public final class ScarBlocks {
@@ -46,7 +46,7 @@ public final class ScarBlocks {
     static BlockState log(BlockState old){
         Block mapped=logs.get(old.getBlock());
         if(mapped==null){
-            var key=ForgeRegistries.BLOCKS.getKey(old.getBlock());
+            var key=BuiltInRegistries.BLOCK.getKey(old.getBlock());
             String path=key==null?"":key.getPath().replace("stripped_","");
             mapped=block("burnt_oak_log");
             for(String species:wood)if(path.startsWith(species+"_")){mapped=block("burnt_"+species+"_log");break;}

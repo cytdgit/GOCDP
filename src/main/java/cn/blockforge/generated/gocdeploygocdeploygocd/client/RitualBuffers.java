@@ -121,13 +121,13 @@ final class RitualBuffers {
             double length = Math.sqrt(nx * nx + ny * ny + nz * nz);
             if (length < 1.0E-10) { nx = 0; ny = 1; nz = 0; length = 1; }
             for (int i = 0; i < 4; i++) {
-                target.vertex(positions[i][0], positions[i][1], positions[i][2])
-                        .color(colors[i][0], colors[i][1], colors[i][2], colors[i][3]).uv(uv[i][0], uv[i][1])
+                target.addVertex(positions[i][0], positions[i][1], positions[i][2])
+                        .setColor(colors[i][0], colors[i][1], colors[i][2], colors[i][3]).uv(uv[i][0], uv[i][1])
                         .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT)
-                        .normal((float) (nx / length), (float) (ny / length), (float) (nz / length)).endVertex();
+                        .normal((float) (nx / length), (float) (ny / length), (float) (nz / length));
             }
             index = 0;
         }
     }
-    private static ResourceLocation id(String path) { return new ResourceLocation(GeneratedMod.MOD_ID, path); }
+    private static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, path); }
 }

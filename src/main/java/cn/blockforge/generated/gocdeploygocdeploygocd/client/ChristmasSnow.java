@@ -21,7 +21,7 @@ import net.neoforged.fml.common.Mod;
 
 @EventBusSubscriber(modid=GeneratedMod.MOD_ID,value=Dist.CLIENT)
 public final class ChristmasSnow {
-    private static final ResourceLocation SNOW=new ResourceLocation("minecraft","textures/block/snow.png");
+    private static final ResourceLocation SNOW=ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/snow.png");
     private static double wrap(double x,double span) {
         return x-span*Math.floor(x/span+.5);
     }
@@ -68,8 +68,8 @@ public final class ChristmasSnow {
     }
 
     private static void vertex(VertexConsumer v,PoseStack.Pose pose,float x,float y,float u,float w,float alpha) {
-        v.vertex(pose.pose(),x,y,0).color(.91f,.96f,1f,alpha).uv(u,w)
+        v.addVertex(pose.pose(),x,y,0).setColor(.91f,.96f,1f,alpha).uv(u,w)
                 .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT)
-                .normal(pose.normal(),0,0,1).endVertex();
+                .normal(pose.normal(),0,0,1);
     }
 }

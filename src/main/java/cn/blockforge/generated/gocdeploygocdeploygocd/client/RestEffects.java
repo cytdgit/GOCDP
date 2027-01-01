@@ -200,11 +200,11 @@ final class RestEffects {
             int sign=k%2*2-1,light=155+17*k;
             for(int j=0;j<4;j++){
                 int v=FACES[k][j];
-                out.vertex(pose.pose(),(v&1)*2-1,(v&2)-1,(v&4)/2-1)
-                    .color(light,light,Math.min(255,light+14),(int)(alpha*255))
+                out.addVertex(pose.pose(),(v&1)*2-1,(v&2)-1,(v&4)/2-1)
+                    .setColor(light,light,Math.min(255,light+14),(int)(alpha*255))
                     .uv(j==1||j==2?sprite.getU1():sprite.getU0(),j<2?sprite.getV1():sprite.getV0())
                     .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xf000f0)
-                    .normal(pose.normal(),k<2?sign:0,k/2==1?sign:0,k>=4?sign:0).endVertex();
+                    .normal(pose.normal(),k<2?sign:0,k/2==1?sign:0,k>=4?sign:0);
             }
         }
     }

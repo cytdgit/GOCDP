@@ -2,7 +2,7 @@ package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
 
 
-import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.event.ClientTickEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
+import net.neoforged.fml.common.EventBusSubscriber;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConfig;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction.Point;
@@ -52,7 +52,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -222,7 +222,7 @@ public final class RitualClient {
 
     @SubscribeEvent
     public static void tick(ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+        
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != world || mc.player == null) {
             clear();
@@ -389,7 +389,7 @@ public final class RitualClient {
     private static void satelliteConstructionParticle(Minecraft mc, Visual visual, float age, int index, ParticleOptions type,
                                                        double x, double y, double z,
                                                        double dx, double dy, double dz) {
-        int rgb = RitualSatelliteStyle.color(index);
+        int rgb = RitualSatelliteStyle.setColor(index);
         Particle particle = mc.particleEngine.createParticle(type, x, y, z, dx, dy, dz);
         if (particle == null) return;
         trackPreviousSealParticle(visual, particle, age);

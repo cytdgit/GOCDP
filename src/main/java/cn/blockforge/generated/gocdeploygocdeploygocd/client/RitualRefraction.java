@@ -231,7 +231,7 @@ final class RitualRefraction {
         VertexConsumer out = buffers.getBuffer(RitualRenderTypes.REST);
         for (int k=0;k<4;k++) {
             int u = k==1 || k==2 ? 1 : 0, v = k>=2 ? 1 : 0;
-            out.vertex(u*2-1,v*2-1,0).color(255,255,255,Math.round(255*fade)).uv(u,v).endVertex();
+            out.addVertex(u*2-1,v*2-1,0).setColor(255,255,255,Math.round(255*fade)).uv(u,v);
         }
         buffers.endBatch(RitualRenderTypes.REST);
     }
@@ -355,9 +355,9 @@ final class RitualRefraction {
                 // Signed side, plus one continuous turn for world-anchored glints.
                 // The last quad ends at 1, not 0, so it never interpolates across the seam.
                 float edge = (outer ? 3F : 1F) + (i + (j >> 1)) / (float)n;
-                out.vertex(m,x+r*c,y,z+r*s)
-                        .color((t.x+1)*0.5F,(t.y+1)*0.5F,(t.z+1)*0.5F,strength)
-                        .uv(j==0 || j==3 ? -edge : edge,signedRadius).endVertex();
+                out.addVertex(m,x+r*c,y,z+r*s)
+                        .setColor((t.x+1)*0.5F,(t.y+1)*0.5F,(t.z+1)*0.5F,strength)
+                        .uv(j==0 || j==3 ? -edge : edge,signedRadius);
             }
         }
     }
@@ -378,8 +378,8 @@ final class RitualRefraction {
 
     private static void point(VertexConsumer out, Matrix4f m, float x, float y, float z, float r,
                               double angle, float band, float age, float strength) {
-        out.vertex(m,x+r*(float)Math.cos(angle),y,z+r*(float)Math.sin(angle))
-                .color(1F,1F,1F,strength).uv(band,(float)(angle*9-age*0.115)).endVertex();
+        out.addVertex(m,x+r*(float)Math.cos(angle),y,z+r*(float)Math.sin(angle))
+                .setColor(1F,1F,1F,strength).uv(band,(float)(angle*9-age*0.115));
     }
     private RitualRefraction() {}
 }

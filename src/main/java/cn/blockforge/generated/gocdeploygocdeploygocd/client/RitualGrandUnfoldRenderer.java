@@ -100,8 +100,8 @@ final class RitualGrandUnfoldRenderer {
         vertex(out, matrix, 0, y, 0, alpha, color);
     }
     private static void vertex(VertexConsumer out, Matrix4f m, float x, float y, float z, float alpha, int color) {
-        out.vertex(m, x, y, z).color(((color >> 16) & 255) / 255.0F, ((color >> 8) & 255) / 255.0F,
-                (color & 255) / 255.0F, RitualTimeline.clamp(alpha)).endVertex();
+        out.addVertex(m, x, y, z).setColor(((color >> 16) & 255) / 255.0F, ((color >> 8) & 255) / 255.0F,
+                (color & 255) / 255.0F, RitualTimeline.clamp(alpha));
     }
     private RitualGrandUnfoldRenderer() { }
 }

@@ -1,5 +1,4 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
-import java.util.function.Supplier;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -11,7 +10,7 @@ public record ShimPayload(CustomPacketPayload.Type<ShimPayload> type, int channe
     public static final CustomPacketPayload.Type<ShimPayload> TYPE_S2C = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("gocdeploy_gocdeploy_gocd", "shim_s2c"));
 
     @Override
-    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() { return type; }
+    public CustomPacketPayload.Type<ShimPayload> type() { return type; }
 
     public void encode(RegistryFriendlyByteBuf buf) {
         buf.writeVarInt(channelId);

@@ -4,7 +4,7 @@ package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
 
 
-import net.neoforged.bus.api.SubscribeEvent;import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.event.RenderFrameEvent;import net.neoforged.neoforge.client.event.ClientTickEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.*;
+import net.neoforged.bus.api.SubscribeEvent;import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.event.RenderFrameEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.neoforged.api.distmarker.Dist;
@@ -67,7 +67,7 @@ public final class ScarCover {
     }
     @SubscribeEvent public static void tick(ClientTickEvent e){
         if(ScarView.changedWorld()){ScarView.clear();return;}
-        if(e.phase!=TickEvent.Phase.END||!painting()||Minecraft.getInstance().isPaused())return;
+        if(e.phase!=false||!painting()||Minecraft.getInstance().isPaused())return;
         StarSea.tick(draining,exit);
         // Wait until the local light and chunk render queues have both settled.
         if(!draining || !StarSea.ready())return;
@@ -102,7 +102,7 @@ public final class ScarCover {
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public static void frame(RenderFrameEvent e){
         var m=Minecraft.getInstance();
-        if(e.phase==TickEvent.Phase.START){
+        if(e.phase==true){
             drawn=false;
             // F1 skips Gui.render entirely. Enter the GUI pass, paint before
             // overlays and cancel the HUD in Pre. Restore F1 even on a skipped pass.

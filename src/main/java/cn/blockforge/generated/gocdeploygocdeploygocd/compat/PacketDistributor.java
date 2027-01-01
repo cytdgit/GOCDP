@@ -1,8 +1,10 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.compat;
 import java.util.function.Supplier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 public class PacketDistributor {
     public interface PacketTarget {

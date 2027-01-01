@@ -55,7 +55,7 @@ public final class RitualRenderer {
     public static void resetFrame(RenderFrameEvent event) {
         // renderTick 是游戏刻而非渲染帧；同一游戏刻的下一帧也不能复用旧相机。
         WORLD_FRAME.clear();
-        if (event.phase == TickEvent.Phase.START) {
+        if (event.phase == true) {
             RitualRefraction.beginFrame();
             RitualBloom.beginFrame();
         }
@@ -419,7 +419,7 @@ public final class RitualRenderer {
                 Point point = path.sample(build < 1 ? reveal : phase).scale(radius);
                 point = new Point(point.x(), Math.min(Math.max(0, visual.ceiling - y - 0.08F), 0.12F + RitualRelief.smallY(age, index, path)), point.z());
                 RitualPreludeRenderer.spark(out, pose, facing, point, 0.08F + radius * 0.012F,
-                        strength * RitualDissolve.pulse(phase) * 0.65F, RitualSatelliteStyle.color(index));
+                        strength * RitualDissolve.pulse(phase) * 0.65F, RitualSatelliteStyle.setColor(index));
             }
             pose.popPose();
         }
@@ -440,8 +440,8 @@ public final class RitualRenderer {
     private static void runeVertex(VertexConsumer out, Matrix4f matrix, float x, float z,
                                    float u, float v, float alpha, int rgb) {
         // 刻写批次遵循阵色；飞行批次独立输出纯白，不受此处配色影响。
-        out.vertex(matrix, x, 0, z).color(((rgb >> 16) & 255) / 255.0F, ((rgb >> 8) & 255) / 255.0F,
-                (rgb & 255) / 255.0F, RitualTimeline.clamp(alpha)).uv(u, v).endVertex();
+        out.addVertex(matrix, x, 0, z).setColor(((rgb >> 16) & 255) / 255.0F, ((rgb >> 8) & 255) / 255.0F,
+                (rgb & 255) / 255.0F, RitualTimeline.clamp(alpha)).uv(u, v);
     }
 
     private static void drawSatelliteGlyphs(VertexConsumer out, PoseStack pose, RitualClient.Visual visual,
@@ -451,7 +451,7 @@ public final class RitualRenderer {
             float progress = RitualTimeline.satelliteProgress(age, index);
             if (alpha <= 0 || progress <= 0) continue;
             float radius = RitualSatelliteStyle.radius(index);
-            int rgb = RitualSatelliteStyle.color(index);
+            int rgb = RitualSatelliteStyle.setColor(index);
             float y = visual.satelliteHeight(age, index);
             float room = Math.max(0, visual.ceiling - y - 0.08F);
             pose.pushPose();
@@ -579,7 +579,7 @@ public final class RitualRenderer {
                         Point pt = new Point((float)Math.cos(angle)*ray,
                                 r*0.09F*pulse*RitualRelief.ripple(angle+0.2,age), (float)Math.sin(angle)*ray);
                         if (last != null) satelliteStroke(out,pose.last().pose(),last,pt,0,
-                                r*0.012F,strength*pulse*0.46F,RitualSatelliteStyle.color(i));
+                                r*0.012F,strength*pulse*0.46F,RitualSatelliteStyle.setColor(i));
                         last = pt;
                     }
                 }
@@ -607,7 +607,7 @@ public final class RitualRenderer {
                     pose.pushPose();
                     pose.translate(x * (1 - phase), py, z * (1 - phase));
                     ring(out, pose.last().pose(), 0.28F + charge * 0.25F, 0.10F, 0,
-                            strength * linkFade * reach * clarity * lane * 0.70F, RitualSatelliteStyle.color(i));
+                            strength * linkFade * reach * clarity * lane * 0.70F, RitualSatelliteStyle.setColor(i));
                     pose.popPose();
                 }
                 // 八阵之间形成错层星形连接，亮度缓慢呼吸，避免全屏高频闪烁。
@@ -671,7 +671,7 @@ public final class RitualRenderer {
         float progress = RitualTimeline.satelliteProgress(age, index);
         if (progress <= 0 || alpha <= 0) return;
         float radius = RitualSatelliteStyle.radius(index);
-        int rgb = RitualSatelliteStyle.color(index);
+        int rgb = RitualSatelliteStyle.setColor(index);
         float breath = alpha * (0.75F + 0.1F * (float) Math.sin(age * 0.07 + index));
         for (RitualSatelliteStyle.Path path : RitualSatelliteStyle.paths(index)) {
             float reveal = path.reveal(progress);
@@ -778,8 +778,8 @@ public final class RitualRenderer {
     }
 
     static void tinted(VertexConsumer out, Matrix4f m, float x, float y, float z, float alpha, int rgb) {
-        out.vertex(m, x, y, z).color(((rgb >> 16) & 255) / 255.0F, ((rgb >> 8) & 255) / 255.0F,
-                (rgb & 255) / 255.0F, RitualTimeline.clamp(alpha)).endVertex();
+        out.addVertex(m, x, y, z).setColor(((rgb >> 16) & 255) / 255.0F, ((rgb >> 8) & 255) / 255.0F,
+                (rgb & 255) / 255.0F, RitualTimeline.clamp(alpha));
     }
 
     /** 八阵待机结束后在剩余引导时间内中心蓄能，最低粒子设置下仍完整可见。 */
@@ -871,7 +871,7 @@ public final class RitualRenderer {
                                    float age, float farFade, int satellite, int slot) {
         float period = RitualConstruction.SATELLITE_FLIGHT_TICKS;
         int seed = satellite * RitualConstruction.RUNES_PER_SATELLITE + slot;
-        int rgb = RitualSatelliteStyle.color(satellite);
+        int rgb = RitualSatelliteStyle.setColor(satellite);
         float phase = RitualConstruction.flightPhase(age, seed, period);
         float alpha = farFade * RitualConstruction.runeAlpha(age, seed, period);
         Point head = RitualConstruction.satelliteRune(age, satellite, slot, phase, visual.sealHeight, visual.ceiling);
@@ -908,7 +908,7 @@ public final class RitualRenderer {
             float room = Math.max(0, Math.min(1.7F, Math.min(py - 0.2F, visual.ceiling - py)));
             py += strand * envelope * room * (float) Math.sin(twist);
             if (step > 0) glowLine(out, m, lastX, lastY, lastZ, px, py, pz, width, alpha,
-                    RitualSatelliteStyle.color(index));
+                    RitualSatelliteStyle.setColor(index));
             lastX = px;
             lastY = py;
             lastZ = pz;
@@ -976,12 +976,12 @@ public final class RitualRenderer {
 
     private static void tex(VertexConsumer out, Matrix4f m, float x, float y, float z,
                             float u, float v, float alpha, int rgb) {
-        out.vertex(m, x, y, z).color(((rgb >> 16) & 255) / 255.0F, ((rgb >> 8) & 255) / 255.0F,
-                (rgb & 255) / 255.0F, RitualTimeline.clamp(alpha)).uv(u, v).endVertex();
+        out.addVertex(m, x, y, z).setColor(((rgb >> 16) & 255) / 255.0F, ((rgb >> 8) & 255) / 255.0F,
+                (rgb & 255) / 255.0F, RitualTimeline.clamp(alpha)).uv(u, v);
     }
 
     private static void color(VertexConsumer out, Matrix4f m, float x, float y, float z, float alpha) {
-        out.vertex(m, x, y, z).color(0.22F, 0.63F, 1.0F, RitualTimeline.clamp(alpha)).endVertex();
+        out.addVertex(m, x, y, z).setColor(0.22F, 0.63F, 1.0F, RitualTimeline.clamp(alpha));
     }
 
     private RitualRenderer() { }

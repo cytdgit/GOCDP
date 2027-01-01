@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.network.NetworkHooks;
+import cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkHooks;
 
 /** 两个完整碰撞格，只有下半部保存命令和状态；上下半部分别渲染原始模型对应网格。 */
 public final class NukeBlock extends BaseEntityBlock {

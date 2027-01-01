@@ -37,7 +37,7 @@ public final class NukeModelLoader implements IGeometryLoader<NukeModelLoader.Ge
 
     @Override
     public Geometry read(JsonObject json, JsonDeserializationContext context) throws JsonParseException {
-        ResourceLocation source = new ResourceLocation(json.get("model").getAsString());
+        ResourceLocation source = ResourceLocation.fromNamespaceAndPath(json.get("model").getAsString());
         String part = json.get("part").getAsString();
         if (!List.of("lower", "upper", "item").contains(part)) throw new JsonParseException("未知模型部分：" + part);
         // 不保留静态资源缓存，F3+T 后重新读取资源包覆盖的原模型。
@@ -142,12 +142,12 @@ public final class NukeModelLoader implements IGeometryLoader<NukeModelLoader.Ge
                 for (int i : new int[]{0, 1, 2, 2}) {
                     Vector3f p = points[i];
                     NukeMesh.Vertex v = face.vertices.get(i);
-                    quad.vertex(p.x, p.y, p.z).color(255, 255, 255, 255)
+                    quad.addVertex(p.x, p.y, p.z).setColor(255, 255, 255, 255)
                             .uv(sprite.getU(v.u() * 16.0F / size.width), sprite.getV(v.v() * 16.0F / size.height))
-                            .uv2(0, 0).normal(normal.x, normal.y, normal.z).endVertex();
+                            .uv2(0, 0).normal(normal.x, normal.y, normal.z);
                 }
             }
-            return result.build(context.getRenderType(new ResourceLocation("minecraft", "cutout")));
+            return result.build(context.getRenderType(ResourceLocation.fromNamespaceAndPath("minecraft", "cutout")));
         }
     }
 }

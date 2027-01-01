@@ -15,7 +15,7 @@ public final class RitualConvergence {
 
     public record Mote(Point point, float size, float alpha, int color, int glyph) { }
     public static int count(int source) { return source == MAIN ? MAIN_RUNES : SATELLITE_RUNES; }
-    public static int color(int source) { return source == MAIN ? 0x38A1FF : RitualSatelliteStyle.color(source); }
+    public static int color(int source) { return source == MAIN ? 0x38A1FF : RitualSatelliteStyle.setColor(source); }
     private static float smooth(float p) { return RitualDissolve.smooth(p); }
     private static float seed(int slot) {
         int n = slot * 0x45d9f3b;

@@ -39,14 +39,14 @@ public final class NukeBlockEntity extends BlockEntity implements MenuProvider {
     }
     @Override public boolean onlyOpCanSetNbt() { return true; }
     @Override protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+        super.saveAdditional(tag, registries);
         tag.putBoolean("Active", state.active());
         tag.putString("StartCommand", state.command(true));
         tag.putString("StopCommand", state.command(false));
         tag.putInt("LastPuzzle", lastPuzzle);
     }
-    @Override public void load(CompoundTag tag) {
-        super.load(tag);
+    @Override public void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         try { state.restore(tag.getBoolean("Active"), tag.getString("StartCommand"), tag.getString("StopCommand")); }
         catch (IllegalArgumentException invalid) { state.restore(tag.getBoolean("Active"), "", ""); }
         lastPuzzle = tag.contains("LastPuzzle") ? tag.getInt("LastPuzzle") : -1;

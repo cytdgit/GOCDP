@@ -67,8 +67,8 @@ final class RitualBeamRenderer {
     }
     private static void vertex(VertexConsumer out, Matrix4f matrix, float x,float y,float z,float alpha,float brightness) {
         int color = RitualFinale.BEAM_COLOR;
-        out.vertex(matrix, x, y, z).color((color >> 16 & 255) *brightness / 255F, (color >> 8 & 255) *brightness / 255F,
-                (color & 255) *brightness / 255F, alpha).endVertex();
+        out.addVertex(matrix, x, y, z).setColor((color >> 16 & 255) *brightness / 255F, (color >> 8 & 255) *brightness / 255F,
+                (color & 255) *brightness / 255F, alpha);
     }
     private RitualBeamRenderer() { }
 }

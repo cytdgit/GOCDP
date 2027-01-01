@@ -33,7 +33,7 @@ final class RitualRuneOrbitRenderer {
             for (int slot = 0; slot < RitualRuneOrbits.SATELLITE_RUNES; slot += stride) {
                 RitualRuneOrbits.Rune rune = RitualRuneOrbits.satellite(age, index, slot,
                         visual.satelliteHeight(age, index), visual.ceiling);
-                glyph(out, pose, camera, rune, age, alpha, RitualSatelliteStyle.color(index), true);
+                glyph(out, pose, camera, rune, age, alpha, RitualSatelliteStyle.setColor(index), true);
             }
         }
     }
@@ -83,7 +83,7 @@ final class RitualRuneOrbitRenderer {
                         visual.sealHeight, visual.ceiling);
                 if (mote.alpha() <= 0) continue;
                 glyph(out, pose, camera, new RitualRuneOrbits.Rune(mote.point(), mote.size(), mote.alpha(), mote.glyph()),
-                        age, alpha, mote.color(), true);
+                        age, alpha, mote.setColor(), true);
             }
         }
     }
