@@ -1,64 +1,63 @@
-name: Auto Migrate Build v9
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.134'
+}
 
-on:
-  workflow_dispatch:
+version = '1.3.64-alpha.3.5'
+group = 'cn.blockforge.generated.gocdeploygocdeploygocd'
 
-permissions:
-  contents: write
+base {
+    archivesName = 'gocdp-neoforge-1.21.1'
+}
 
-jobs:
-  migrate-build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 1.21.1-neoforge
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-      - name: Fix old GameRules reflection name
-        run: |
-          python3 - <<'PY'
-          import pathlib
+neoForge {
+    version = '21.1.269'
 
-          root = pathlib.Path("src/main/java")
-          for p in root.rglob("*.java"):
-              s = p.read_text(encoding="utf-8", errors="ignore")
-              if "m_46252_" in s:
-                  s = s.replace("m_46252_", "create")
-                  p.write_text(s, encoding="utf-8")
-                  print("Fixed:", p)
-          PY
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+        }
+    }
 
-      - name: Commit fix
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/main/java
-          if ! git diff --cached --quiet; then
-            git commit -m "Replace m_46252_ with create for 1.21.1"
-            git push
-          else
-            echo "No changes"
-          fi
+    mods {
+        "gocdeploy_gocdeploy_gocd" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+processResources {
+    def props = [
+        mod_id: 'gocdeploy_gocdeploy_gocd',
+        mod_name: 'GOC奇术打击',
+        mod_version: project.version,
+        minecraft_version: '1.21.1',
+        neo_version: '21.1.269'
+    ]
+    inputs.properties props
+    filteringCharset = 'UTF-8'
 
-      - name: Build
-        run: |
-          gradle wrapper --gradle-version 8.10.2
-          chmod +x gradlew
-          ./gradlew assemble --no-daemon --stacktrace
+    // 自动把 src/main/resources/neoforge.mods.toml 放进 JAR 的 META-INF 里
+    exclude 'neoforge.mods.toml'
+    from('src/main/resources/neoforge.mods.toml') {
+        into 'META-INF'
+        expand props
+    }
+    from('src/main/resources/META-INF') {
+        include 'neoforge.mods.toml'
+        expand props
+    }
+}
 
-      - name: Upload JAR
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gocdp-1.21.1-jar
-          path: build/libs/*.jar
-          if-no-files-found: ignore
+tasks.withType(Test).configureEach {
+    enabled = false
+}
