@@ -70,6 +70,6 @@ public final class ChristmasSnow {
     private static void vertex(VertexConsumer v,PoseStack.Pose pose,float x,float y,float u,float w,float alpha) {
         v.addVertex(pose.pose(),x,y,0).setColor(.91f,.96f,1f,alpha).setUv(u,w)
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT)
-                .normal(pose.normal(),0,0,1);
+                .setNormal(pose.normal().transform(new org.joml.Vector3f(0,0,1)).x(), pose.normal().transform(new org.joml.Vector3f(0,0,1)).y(), pose.normal().transform(new org.joml.Vector3f(0,0,1)).z());
     }
 }
