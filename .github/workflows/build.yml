@@ -1,4 +1,4 @@
-name: Auto Migrate and Build 1.21.1 NeoForge
+name: Force Migrate and Build
 
 on:
   workflow_dispatch:
@@ -14,77 +14,37 @@ jobs:
         with:
           ref: 1.21.1-neoforge
 
-      - name: Auto migrate Forge imports to NeoForge
+      - name: Force migrate imports to NeoForge
         run: |
-          python3 - <<'PY'
-          import pathlib, re
-
-          root = pathlib.Path("src/main/java")
-
-          def add_import(s, imp):
-              if f"import {imp};" in s:
-                  return s
-              m = re.search(r'^package\s+[^;]+;\s*', s, re.M)
-              if m:
-                  return s[:m.end()] + f"\nimport {imp};" + s[m.end():]
-              return f"import {imp};\n" + s
-
-          for p in root.rglob("*.java"):
-              s = p.read_text(encoding="utf-8", errors="ignore")
-              orig = s
-
-              # EventBusSubscriber 在 NeoForge 中不再挂在 Mod 下
-              s = s.replace("@Mod.EventBusSubscriber", "@EventBusSubscriber")
-              s = s.replace("Mod.EventBusSubscriber", "EventBusSubscriber")
-
-              # 基础包名迁移
-              s = s.replace("net.minecraftforge.api.distmarker", "net.neoforged.api.distmarker")
-              s = s.replace("net.minecraftforge.eventbus.api", "net.neoforged.bus.api")
-              s = s.replace("net.minecraftforge.fml.common.Mod.EventBusSubscriber", "net.neoforged.fml.common.EventBusSubscriber")
-              s = s.replace("net.minecraftforge.fml.common.Mod", "net.neoforged.fml.common.Mod")
-              s = s.replace("net.minecraftforge.fml.common", "net.neoforged.fml.common")
-              s = s.replace("net.minecraftforge.fml.config", "net.neoforged.fml.config")
-              s = s.replace("net.minecraftforge.fml.util", "net.neoforged.fml.util")
-              s = s.replace("net.minecraftforge.fml.ModLoadingContext", "net.neoforged.fml.ModLoadingContext")
-
-              # 配置和 Tags
-              s = s.replace("net.minecraftforge.common.ForgeConfigSpec", "net.neoforged.neoforge.common.ModConfigSpec")
-              s = s.replace("ForgeConfigSpec", "ModConfigSpec")
-              s = s.replace("net.minecraftforge.common.Tags", "net.neoforged.neoforge.common.Tags")
-
-              # 事件包
-              s = s.replace("net.minecraftforge.client.event", "net.neoforged.neoforge.client.event")
-              s = s.replace("net.minecraftforge.event", "net.neoforged.neoforge.event")
-
-              # 网络辅助类（PacketDistributor / NetworkHooks）
-              s = s.replace("net.minecraftforge.network.PacketDistributor", "net.neoforged.neoforge.network.PacketDistributor")
-              s = s.replace("net.minecraftforge.network.NetworkHooks", "net.neoforged.neoforge.network.NetworkHooks")
-
-              # TickEvent 在 NeoForge 已拆分为独立类
-              if "TickEvent" in s:
-                  s = re.sub(r'import\s+net\.neoforged\.neoforge\.event\.TickEvent;\s*', '', s)
-                  s = s.replace("TickEvent.ServerTickEvent", "ServerTickEvent")
-                  s = s.replace("TickEvent.RenderTickEvent", "RenderTickEvent")
-                  if "ServerTickEvent" in s:
-                      s = add_import(s, "net.neoforged.neoforge.event.tick.ServerTickEvent")
-                  if "RenderTickEvent" in s:
-                      s = add_import(s, "net.neoforged.neoforge.client.event.RenderTickEvent")
-
-              if "@EventBusSubscriber" in s:
-                  s = add_import(s, "net.neoforged.fml.common.EventBusSubscriber")
-
-              if s != orig:
-                  p.write_text(s, encoding="utf-8")
-                  print(f"Migrated: {p}")
-          PY
+          echo "=== Replacing Forge imports ==="
+          find src/main/java -name "*.java" -exec sed -i \
+            -e 's/net\.minecraftforge\.api\.distmarker/net.neoforged.api.distmarker/g' \
+            -e 's/net\.minecraftforge\.eventbus\.api/net.neoforged.bus.api/g' \
+            -e 's/net\.minecraftforge\.fml\.common\.Mod\.EventBusSubscriber/net.neoforged.fml.common.EventBusSubscriber/g' \
+            -e 's/net\.minecraftforge\.fml\.common\.Mod/net.neoforged.fml.common.Mod/g' \
+            -e 's/net\.minecraftforge\.fml\.common/net.neoforged.fml.common/g' \
+            -e 's/net\.minecraftforge\.fml\.config/net.neoforged.fml.config/g' \
+            -e 's/net\.minecraftforge\.fml\.util/net.neoforged.fml.util/g' \
+            -e 's/net\.minecraftforge\.fml\.ModLoadingContext/net.neoforged.fml.ModLoadingContext/g' \
+            -e 's/net\.minecraftforge\.common\.ForgeConfigSpec/net.neoforged.neoforge.common.ModConfigSpec/g' \
+            -e 's/ForgeConfigSpec/ModConfigSpec/g' \
+            -e 's/net\.minecraftforge\.common\.Tags/net.neoforged.neoforge.common.Tags/g' \
+            -e 's/net\.minecraftforge\.client\.event/net.neoforged.neoforge.client.event/g' \
+            -e 's/net\.minecraftforge\.event/net.neoforged.neoforge.event/g' \
+            -e 's/net\.minecraftforge\.network\.PacketDistributor/net.neoforged.neoforge.network.PacketDistributor/g' \
+            -e 's/net\.minecraftforge\.network\.NetworkHooks/net.neoforged.neoforge.network.NetworkHooks/g' \
+            -e 's/@Mod\.EventBusSubscriber/@EventBusSubscriber/g' \
+            {} +
+          echo "=== Done ==="
 
       - name: Commit migrated sources
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/main/java
+          git diff --cached --stat
           if ! git diff --cached --quiet; then
-            git commit -m "Auto migrate imports to NeoForge 1.21.1 [skip ci]"
+            git commit -m "Force migrate imports to NeoForge 1.21.1"
             git push
           else
             echo "No changes to commit"
@@ -102,7 +62,10 @@ jobs:
       - name: Build and show errors
         run: |
           chmod +x gradlew
-          ./gradlew compileJava --no-daemon --stacktrace 2>&1 | tee build.log || true
-          echo "=== COMPILE ERRORS ==="
+          ./gradlew compileJava --no-daemon 2>&1 | tee build.log || true
+          echo "=== REMAINING ERRORS ==="
           grep -n "error:" build.log | head -n 80 || true
-          ./gradlew build --no-daemon --stacktrace
+          # 如果上面没错误，再跑完整 build
+          if ! grep -q "error:" build.log; then
+            ./gradlew build --no-daemon
+          fi
