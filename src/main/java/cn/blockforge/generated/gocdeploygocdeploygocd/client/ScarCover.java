@@ -89,7 +89,7 @@ public final class ScarCover {
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public static void vignette(RenderGuiLayerEvent.Pre e){
         // The world vignette uses destination colour blending. Keep world shadows off the opaque sky.
-        if(active()&&e.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.VIGNETTE))
+        if(active()&&e.getName().getPath().equals("vignette"))
             e.setCanceled(true);
     }
     @SubscribeEvent(priority=EventPriority.HIGHEST)
