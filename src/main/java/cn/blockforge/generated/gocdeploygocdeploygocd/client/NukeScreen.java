@@ -148,7 +148,7 @@ public final class NukeScreen extends AbstractContainerScreen<NukeMenu> {
     }
     @Override public boolean charTyped(char character, int modifiers) { return input.charTyped(character, modifiers); }
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        scroll = Math.max(0, Math.min(Math.max(0, totalRows - visibleRows()), scroll + (delta > 0 ? 3 : -3)));
+        scroll = Math.max(0, Math.min(Math.max(0, totalRows - visibleRows()), scroll + (scrollY > 0 ? 3 : -3)));
         return true;
     }
     @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
