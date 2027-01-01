@@ -39,7 +39,7 @@ public final class ChristmasSnow {
         var buffers=mc.renderBuffers().bufferSource();
         var type=RenderType.entityTranslucent(SNOW);
         var vertices=buffers.getBuffer(type);
-        double time=world.getGameTime()+event.getPartialTick();
+        double time=world.getGameTime()+event.getPartialTick().getGameTimeDeltaPartialTick(false);
         var pos=new BlockPos.MutableBlockPos();
         boolean roof=world.dimensionType().hasCeiling();
         for(int i=0;i<1800;i++) {
@@ -68,7 +68,7 @@ public final class ChristmasSnow {
     }
 
     private static void vertex(VertexConsumer v,PoseStack.Pose pose,float x,float y,float u,float w,float alpha) {
-        v.addVertex(pose.pose(),x,y,0).setColor(.91f,.96f,1f,alpha).uv(u,w)
+        v.addVertex(pose.pose(),x,y,0).setColor(.91f,.96f,1f,alpha).setUv(u,w)
                 .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT)
                 .normal(pose.normal(),0,0,1);
     }

@@ -150,7 +150,7 @@ public final class RitualPrelude {
                 mix(sz, target.z(), q) + wave * (float) Math.cos(angle + p * 8) * 3);
         return new Rune(point, alpha * (p >= 1 ? 0.5F + 0.15F * (float) Math.sin(age * 0.05 + slot) : 0.88F),
                 0.24F + hash(slot + 359) * 0.26F,
-                p >= 1 ? RitualSatelliteStyle.setColor(slot % RitualTimeline.SATELLITE_COUNT) : color(slot / 8),
+                p >= 1 ? RitualSatelliteStyle.color(slot % RitualTimeline.SATELLITE_COUNT) : color(slot / 8),
                 (slot / 8 + slot) % 8, p >= 1);
     }
 

@@ -4,7 +4,9 @@ package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
 
 
-import net.neoforged.bus.api.SubscribeEvent;import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.event.RenderFrameEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.*;
+
+
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;import net.neoforged.neoforge.client.event.ClientTickEvent;import net.neoforged.bus.api.SubscribeEvent;import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.event.RenderFrameEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.neoforged.api.distmarker.Dist;
@@ -85,7 +87,7 @@ public final class ScarCover {
         if(exit>=SeaTimeline.END)clear();
     }
     @SubscribeEvent(priority=EventPriority.HIGHEST)
-    public static void vignette(RenderGuiOverlayEvent.Pre e){
+    public static void vignette(RenderGuiLayerEvent.Pre e){
         // The world vignette uses destination colour blending. Keep world shadows off the opaque sky.
         if(active()&&e.getOverlay().id().equals(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.VIGNETTE.id()))
             e.setCanceled(true);

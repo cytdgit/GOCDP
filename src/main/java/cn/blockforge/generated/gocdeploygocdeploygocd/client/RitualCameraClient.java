@@ -3,7 +3,8 @@ package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
 
 
-import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.event.RenderFrameEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
+
+import net.neoforged.neoforge.client.event.ClientTickEvent;import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.event.RenderFrameEvent;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualCameraPath;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualCameraReturn;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualNetwork;
@@ -66,7 +67,7 @@ public final class RitualCameraClient {
                 pose.yaw(), pose.pitch());
     }
     @SubscribeEvent
-    public static void tick(ClientTickEvent event) {
+    public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (event.phase == true && active()) {
             // 只消耗会改变视点/旁观目标的按键，聊天和Esc不拦截。
@@ -85,7 +86,7 @@ public final class RitualCameraClient {
     }
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void render(RenderFrameEvent event) {
-        if (event.phase != true || !active()) return;
+        if (!active()) return;
         Minecraft mc = Minecraft.getInstance();
         if (anchor == null) {
             world = mc.level;
@@ -94,7 +95,7 @@ public final class RitualCameraClient {
             anchor.setInvisible(true);
             anchor.setNoGravity(true);
         }
-        float partial = mc.isPaused() ? 0 : event.renderTickTime;
+        float partial = mc.isPaused() ? 0 : event.getPartialTick().getGameTimeDeltaPartialTick(false);
         RitualCameraReturn.Frame pose = frame(partial);
         anchor.moveTo(pose.x(), pose.y(), pose.z(), pose.yaw(), pose.pitch());
         anchor.setOldPosAndRot();
@@ -110,7 +111,7 @@ public final class RitualCameraClient {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void angles(ViewportEvent.ComputeCameraAngles event) {
         if (!active() || anchor == null) return;
-        float partial = Minecraft.getInstance().isPaused() ? 0 : (float) event.getPartialTick();
+        float partial = Minecraft.getInstance().isPaused() ? 0 : (float) event.getPartialTick().getGameTimeDeltaPartialTick(false);
         RitualCameraReturn.Frame pose = frame(partial);
         event.setYaw(pose.yaw()); event.setPitch(pose.pitch()); event.setRoll(0);
     }

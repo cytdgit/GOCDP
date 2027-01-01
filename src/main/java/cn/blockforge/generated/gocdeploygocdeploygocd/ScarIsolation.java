@@ -71,6 +71,6 @@ public final class ScarIsolation {
         if(e.getEntity() instanceof ServerPlayer p)restore(p,false);
     }
     @SubscribeEvent public static void interaction(PlayerInteractEvent e){
-        if(e.isCancelable()&&e.getEntity() instanceof ServerPlayer p&&p.getPersistentData().contains(KEY))e.setCanceled(true);
+        if(e.getEntity() instanceof ServerPlayer p && p.getPersistentData().contains(KEY)) { if (e instanceof net.neoforged.bus.api.ICancellableEvent ce) ce.setCanceled(true); }
     }
 }

@@ -12,23 +12,23 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.neoforged.neoforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class NukeRegistry {
     private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(BuiltInRegistries.BLOCK, GeneratedMod.MOD_ID);
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(BuiltInRegistries.ITEM, GeneratedMod.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, GeneratedMod.MOD_ID);
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(BuiltInRegistries.MENU, GeneratedMod.MOD_ID);
-    public static final RegistryObject<NukeBlock> NUKE = BLOCKS.register("goc_nuke", NukeBlock::new);
-    public static final RegistryObject<Item> NUKE_ITEM = ITEMS.register("goc_nuke", () -> new BlockItem(NUKE.get(), new Item.Properties()));
-    public static final RegistryObject<BlockEntityType<NukeBlockEntity>> NUKE_ENTITY = ENTITIES.register("goc_nuke",
+    public static final DeferredHolder<Block, NukeBlock> NUKE = BLOCKS.register("goc_nuke", NukeBlock::new);
+    public static final DeferredHolder<Item, Item> NUKE_ITEM = ITEMS.register("goc_nuke", () -> new BlockItem(NUKE.get(), new Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NukeBlockEntity>> NUKE_ENTITY = ENTITIES.register("goc_nuke",
             () -> BlockEntityType.Builder.of(NukeBlockEntity::new, NUKE.get()).build(null));
-    public static final RegistryObject<MenuType<NukeMenu>> NUKE_MENU = MENUS.register("goc_nuke", () -> IForgeMenuType.create(NukeMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<NukeMenu>> NUKE_MENU = MENUS.register("goc_nuke", () -> IForgeMenuType.create(NukeMenu::new));
 
-    public static final RegistryObject<Item> HAT = ITEMS.register("christmas_hat", ChristmasHat::new);
+    public static final DeferredHolder<Item, Item> HAT = ITEMS.register("christmas_hat", ChristmasHat::new);
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GeneratedMod.MOD_ID);
-    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gocdp", () ->
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("gocdp", () ->
             CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
                     .title(Component.literal("GOCDP"))
                     .icon(() -> NUKE_ITEM.get().getDefaultInstance())

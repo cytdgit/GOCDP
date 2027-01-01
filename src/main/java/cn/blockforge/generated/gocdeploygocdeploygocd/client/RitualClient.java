@@ -2,7 +2,9 @@ package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
 
 
-import net.neoforged.fml.common.EventBusSubscriber;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
+
+
+import net.minecraft.world.phys.CollisionContext;import net.neoforged.neoforge.client.event.ClientTickEvent;import net.neoforged.fml.common.EventBusSubscriber;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConfig;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction;
 import cn.blockforge.generated.gocdeploygocdeploygocd.RitualConstruction.Point;
@@ -118,7 +120,7 @@ public final class RitualClient {
             if (level == null || !level.hasChunkAt(BlockPos.containing(x, origin.y, z))) return Float.NaN;
             Vec3 from = new Vec3(x, Math.min(level.getMaxBuildHeight() - 0.01, origin.y + 12), z);
             Vec3 to = new Vec3(x, level.getMinBuildHeight(), z);
-            var hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, null));
+            var hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, net.minecraft.world.phys.CollisionContext.empty()));
             float height = hit.getType() == HitResult.Type.MISS ? Float.NaN : (float) (hit.getLocation().y - origin.y);
             earthGround[slot] = height;
             return height;
@@ -221,7 +223,7 @@ public final class RitualClient {
     }
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent event) {
+    public static void tick(ClientTickEvent.Post event) {
         
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != world || mc.player == null) {
@@ -389,7 +391,7 @@ public final class RitualClient {
     private static void satelliteConstructionParticle(Minecraft mc, Visual visual, float age, int index, ParticleOptions type,
                                                        double x, double y, double z,
                                                        double dx, double dy, double dz) {
-        int rgb = RitualSatelliteStyle.setColor(index);
+        int rgb = RitualSatelliteStyle.color(index);
         Particle particle = mc.particleEngine.createParticle(type, x, y, z, dx, dy, dz);
         if (particle == null) return;
         trackPreviousSealParticle(visual, particle, age);
@@ -513,7 +515,7 @@ public final class RitualClient {
         for (SoundInstance sound : IMPACT_SOUNDS) mc.getSoundManager().stop(sound);
         IMPACT_SOUNDS.clear();
         impactSound(SoundEvents.LIGHTNING_BOLT_THUNDER, 4.0F, 0.65F);
-        impactSound(SoundEvents.GENERIC_EXPLODE, 2.0F, 0.6F);
+        impactSound(SoundEvents.GENERIC_EXPLODE.value(), 2.0F, 0.6F);
         impactSound(SoundEvents.WARDEN_SONIC_BOOM, 1.5F, 0.75F);
     }
 
@@ -530,7 +532,7 @@ public final class RitualClient {
         // 镜头事件独立于GUI，不读取hideGui，F1不会禁用或重置震荡。
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
-        float partial = mc.isPaused() ? 0 : (float) event.getPartialTick();
+        float partial = mc.isPaused() ? 0 : (float) event.getPartialTick().getGameTimeDeltaPartialTick(false);
         if (RitualConfig.REST_MODE.get()==2) return;
         float gentle = 0;
         // 多场仪式只取最大强度，不能叠成剧烈晃动；纯相机角度，不更改玩家朝向。

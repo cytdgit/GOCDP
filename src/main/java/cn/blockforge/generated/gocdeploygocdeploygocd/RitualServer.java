@@ -2,7 +2,8 @@ package cn.blockforge.generated.gocdeploygocdeploygocd;
 
 
 
-import net.neoforged.fml.common.EventBusSubscriber;import com.mojang.brigadier.arguments.FloatArgumentType;
+
+import net.neoforged.neoforge.event.tick.ServerTickEvent;import net.neoforged.fml.common.EventBusSubscriber;import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -367,7 +368,7 @@ public final class RitualServer {
     }
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent event) {
+    public static void tick(ServerTickEvent.Post event) {
         
         MinecraftServer server = event.getServer();
         long now = server.overworld().getGameTime();

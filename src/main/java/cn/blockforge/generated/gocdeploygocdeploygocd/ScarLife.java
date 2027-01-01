@@ -2,7 +2,9 @@ package cn.blockforge.generated.gocdeploygocdeploygocd;
 
 
 
-import net.neoforged.bus.api.SubscribeEvent;import net.neoforged.fml.common.EventBusSubscriber;import java.util.*;
+
+
+import net.neoforged.neoforge.event.tick.EntityTickEvent;import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;import net.neoforged.bus.api.SubscribeEvent;import net.neoforged.fml.common.EventBusSubscriber;import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
@@ -64,7 +66,7 @@ public final class ScarLife {
         if(blocked(l,p.getX()+.5,p.getZ()+.5))event.setResult(Event.Result.DENY);
     }
     private static final String GENERATED="gocdp:check_generated_spawn";
-    @SubscribeEvent public static void finalizeMob(MobSpawnEvent.FinalizeSpawn event){
+    @SubscribeEvent public static void finalizeMob(FinalizeSpawnEvent event){
         var type=event.getSpawnType();
         if(type!=MobSpawnType.NATURAL && type!=MobSpawnType.CHUNK_GENERATION)return;
         var mob=event.getEntity();
@@ -82,7 +84,7 @@ public final class ScarLife {
         tag.remove(GENERATED);
         if(blocked(l,mob.getX(),mob.getZ()))event.setCanceled(true);
     }
-    @SubscribeEvent public static void tick(LivingEvent.LivingTickEvent event){
+    @SubscribeEvent public static void tick(EntityTickEvent.Post event){
         var e=event.getEntity();
         if(e.level() instanceof ServerLevel l && e.isAlive()) apply(l,e,true);
     }

@@ -20,6 +20,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 
 @EventBusSubscriber(modid=GeneratedMod.MOD_ID)
 public final class ScarData extends SavedData {
+    public static final SavedData.Factory<ScarData> FACTORY = new SavedData.Factory<>(ScarData::new, ScarData::load, null);
     private static GameRules.Key<GameRules.BooleanValue> rule,ultra,aggressive;
     private static final Map<MinecraftServer,ScarPace> pacing=new WeakHashMap<>();
     static boolean fast(ServerLevel level){return level.getGameRules().getBoolean(aggressive);}
@@ -78,7 +79,7 @@ public final class ScarData extends SavedData {
     long spawnRetry;
     private boolean sync;
     static ScarData get(ServerLevel l){
-        return l.getDataStorage().computeIfAbsent(ScarData::load,ScarData::new,"gocdp_scars");
+        return l.getDataStorage().computeIfAbsent(ScarData.FACTORY, "gocdp_scars");
     }
     private static long key(int x,int z){return net.minecraft.world.level.ChunkPos.asLong(x,z);}
     List<Zone> near(double x,double z){
@@ -109,7 +110,7 @@ public final class ScarData extends SavedData {
         var z=get(l).zones.get(id);
         return z!=null && (z.reveal==0 || !z.active);
     }
-    @Override public CompoundTag save(CompoundTag root){
+    @Override public CompoundTag save(CompoundTag root, net.minecraft.core.HolderLookup.Provider registries){
         ListTag list=new ListTag();
         for(Zone z:zones.values()){
             var a=z.a;

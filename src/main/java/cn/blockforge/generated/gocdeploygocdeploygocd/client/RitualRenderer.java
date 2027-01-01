@@ -55,7 +55,7 @@ public final class RitualRenderer {
     public static void resetFrame(RenderFrameEvent event) {
         // renderTick 是游戏刻而非渲染帧；同一游戏刻的下一帧也不能复用旧相机。
         WORLD_FRAME.clear();
-        if (event.phase == true) {
+        if (true) {
             RitualRefraction.beginFrame();
             RitualBloom.beginFrame();
         }
@@ -92,8 +92,8 @@ public final class RitualRenderer {
         if (!WORLD_FRAME.matches(mc.level, event.getCamera(), event.getRenderTick())) return;
         Matrix4f projection = new Matrix4f(RenderSystem.getProjectionMatrix());
         VertexSorting sorting = RenderSystem.getVertexSorting();
-        PoseStack modelView = RenderSystem.getModelViewStack();
-        modelView.pushPose();
+        org.joml.Matrix4fStack modelView = RenderSystem.getModelViewStack();
+        modelView.pushMatrix();
         try {
             RenderSystem.setProjectionMatrix(WORLD_FRAME.projection(), WORLD_FRAME.sorting());
             WORLD_FRAME.restoreModelView(modelView);
@@ -101,7 +101,7 @@ public final class RitualRenderer {
             renderScenes(event, mc, WORLD_FRAME.pose(), true);
         } finally {
             // 包含前奏的 continue 与所有早退：恢复后不影响手部、界面和其他末尾渲染器。
-            modelView.popPose();
+            modelView.popMatrix();
             RenderSystem.applyModelViewMatrix();
             RenderSystem.setProjectionMatrix(projection, sorting);
             WORLD_FRAME.clear();
@@ -115,19 +115,19 @@ public final class RitualRenderer {
         double range = Math.min(RitualConfig.MAX_RENDER_DISTANCE.get(), mc.options.getEffectiveRenderDistance() * 16.0);
         boolean processed=false;
         for (var scene:RitualClient.SCENES.values()) {
-            if (scene.age(event.getPartialTick())<RitualTimeline.IMPACT_TICK) continue;
+            if (scene.age(event.getPartialTick().getGameTimeDeltaPartialTick(false))<RitualTimeline.IMPACT_TICK) continue;
             if (!worldBuffersFlushed) {
                 mc.renderBuffers().bufferSource().endBatch();
                 worldBuffersFlushed=true;
             }
-            processed=RestEffects.background(BUFFERS,pose,event.getCamera(),event.getPartialTick(),range);
+            processed=RestEffects.background(BUFFERS,pose,event.getCamera(),event.getPartialTick().getGameTimeDeltaPartialTick(false),range);
             break;
         }
         for (RitualClient.Visual visual : RitualClient.SCENES.values()) {
             double distance = Math.sqrt(visual.sceneDistanceSquared(camera));
             boolean cinematic = RitualCameraClient.watching(visual.id);
             if ((!cinematic && distance > range) || !event.getFrustum().isVisible(visual.bounds)) continue;
-            float sceneAge = visual.sceneAge(event.getPartialTick());
+            float sceneAge = visual.sceneAge(event.getPartialTick().getGameTimeDeltaPartialTick(false));
             if (sceneAge < 0 || sceneAge >= RitualSequence.TOTAL_TICKS) continue;
             // 保留文字等剩余批次的单次提交，但不再用提前 endBatch 代替世界渲染完成。
             // 箱子与告示牌先画，法阵仅混合颜色；已有世界深度仍负责前方物体的正常遮挡。
@@ -223,7 +223,7 @@ public final class RitualRenderer {
             }
         }
         if(processed) RitualRefraction.finishFracture(BUFFERS);
-        if(!processed && !ScarCover.blocksWorld() && ScarView.visible()) ScarView.draw(BUFFERS,pose,camera,event.getPartialTick());
+        if(!processed && !ScarCover.blocksWorld() && ScarView.visible()) ScarView.draw(BUFFERS,pose,camera,event.getPartialTick().getGameTimeDeltaPartialTick(false));
     }
 
     private static void drawLuminousSeals(PoseStack pose, RitualClient.Visual visual, float age,
@@ -419,7 +419,7 @@ public final class RitualRenderer {
                 Point point = path.sample(build < 1 ? reveal : phase).scale(radius);
                 point = new Point(point.x(), Math.min(Math.max(0, visual.ceiling - y - 0.08F), 0.12F + RitualRelief.smallY(age, index, path)), point.z());
                 RitualPreludeRenderer.spark(out, pose, facing, point, 0.08F + radius * 0.012F,
-                        strength * RitualDissolve.pulse(phase) * 0.65F, RitualSatelliteStyle.setColor(index));
+                        strength * RitualDissolve.pulse(phase) * 0.65F, RitualSatelliteStyle.color(index));
             }
             pose.popPose();
         }
@@ -441,7 +441,7 @@ public final class RitualRenderer {
                                    float u, float v, float alpha, int rgb) {
         // 刻写批次遵循阵色；飞行批次独立输出纯白，不受此处配色影响。
         out.addVertex(matrix, x, 0, z).setColor(((rgb >> 16) & 255) / 255.0F, ((rgb >> 8) & 255) / 255.0F,
-                (rgb & 255) / 255.0F, RitualTimeline.clamp(alpha)).uv(u, v);
+                (rgb & 255) / 255.0F, RitualTimeline.clamp(alpha)).setUv(u, v);
     }
 
     private static void drawSatelliteGlyphs(VertexConsumer out, PoseStack pose, RitualClient.Visual visual,
@@ -451,7 +451,7 @@ public final class RitualRenderer {
             float progress = RitualTimeline.satelliteProgress(age, index);
             if (alpha <= 0 || progress <= 0) continue;
             float radius = RitualSatelliteStyle.radius(index);
-            int rgb = RitualSatelliteStyle.setColor(index);
+            int rgb = RitualSatelliteStyle.color(index);
             float y = visual.satelliteHeight(age, index);
             float room = Math.max(0, visual.ceiling - y - 0.08F);
             pose.pushPose();
@@ -579,7 +579,7 @@ public final class RitualRenderer {
                         Point pt = new Point((float)Math.cos(angle)*ray,
                                 r*0.09F*pulse*RitualRelief.ripple(angle+0.2,age), (float)Math.sin(angle)*ray);
                         if (last != null) satelliteStroke(out,pose.last().pose(),last,pt,0,
-                                r*0.012F,strength*pulse*0.46F,RitualSatelliteStyle.setColor(i));
+                                r*0.012F,strength*pulse*0.46F,RitualSatelliteStyle.color(i));
                         last = pt;
                     }
                 }
@@ -607,7 +607,7 @@ public final class RitualRenderer {
                     pose.pushPose();
                     pose.translate(x * (1 - phase), py, z * (1 - phase));
                     ring(out, pose.last().pose(), 0.28F + charge * 0.25F, 0.10F, 0,
-                            strength * linkFade * reach * clarity * lane * 0.70F, RitualSatelliteStyle.setColor(i));
+                            strength * linkFade * reach * clarity * lane * 0.70F, RitualSatelliteStyle.color(i));
                     pose.popPose();
                 }
                 // 八阵之间形成错层星形连接，亮度缓慢呼吸，避免全屏高频闪烁。
@@ -671,7 +671,7 @@ public final class RitualRenderer {
         float progress = RitualTimeline.satelliteProgress(age, index);
         if (progress <= 0 || alpha <= 0) return;
         float radius = RitualSatelliteStyle.radius(index);
-        int rgb = RitualSatelliteStyle.setColor(index);
+        int rgb = RitualSatelliteStyle.color(index);
         float breath = alpha * (0.75F + 0.1F * (float) Math.sin(age * 0.07 + index));
         for (RitualSatelliteStyle.Path path : RitualSatelliteStyle.paths(index)) {
             float reveal = path.reveal(progress);
@@ -871,7 +871,7 @@ public final class RitualRenderer {
                                    float age, float farFade, int satellite, int slot) {
         float period = RitualConstruction.SATELLITE_FLIGHT_TICKS;
         int seed = satellite * RitualConstruction.RUNES_PER_SATELLITE + slot;
-        int rgb = RitualSatelliteStyle.setColor(satellite);
+        int rgb = RitualSatelliteStyle.color(satellite);
         float phase = RitualConstruction.flightPhase(age, seed, period);
         float alpha = farFade * RitualConstruction.runeAlpha(age, seed, period);
         Point head = RitualConstruction.satelliteRune(age, satellite, slot, phase, visual.sealHeight, visual.ceiling);
@@ -908,7 +908,7 @@ public final class RitualRenderer {
             float room = Math.max(0, Math.min(1.7F, Math.min(py - 0.2F, visual.ceiling - py)));
             py += strand * envelope * room * (float) Math.sin(twist);
             if (step > 0) glowLine(out, m, lastX, lastY, lastZ, px, py, pz, width, alpha,
-                    RitualSatelliteStyle.setColor(index));
+                    RitualSatelliteStyle.color(index));
             lastX = px;
             lastY = py;
             lastZ = pz;
@@ -977,7 +977,7 @@ public final class RitualRenderer {
     private static void tex(VertexConsumer out, Matrix4f m, float x, float y, float z,
                             float u, float v, float alpha, int rgb) {
         out.addVertex(m, x, y, z).setColor(((rgb >> 16) & 255) / 255.0F, ((rgb >> 8) & 255) / 255.0F,
-                (rgb & 255) / 255.0F, RitualTimeline.clamp(alpha)).uv(u, v);
+                (rgb & 255) / 255.0F, RitualTimeline.clamp(alpha)).setUv(u, v);
     }
 
     private static void color(VertexConsumer out, Matrix4f m, float x, float y, float z, float alpha) {

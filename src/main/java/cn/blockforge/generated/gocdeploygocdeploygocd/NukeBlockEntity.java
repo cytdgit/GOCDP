@@ -38,7 +38,7 @@ public final class NukeBlockEntity extends BlockEntity implements MenuProvider {
         setChanged();
     }
     @Override public boolean onlyOpCanSetNbt() { return true; }
-    @Override protected void saveAdditional(CompoundTag tag) {
+    @Override protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putBoolean("Active", state.active());
         tag.putString("StartCommand", state.command(true));
@@ -53,7 +53,7 @@ public final class NukeBlockEntity extends BlockEntity implements MenuProvider {
         if (lastPuzzle < -1 || lastPuzzle >= NukeLogic.PUZZLES.size()) lastPuzzle = -1;
     }
     // 不广播含有命令的 NBT，客户端只收到当前终端需要的脱敏状态。
-    @Override public CompoundTag getUpdateTag() { return new CompoundTag(); }
+    @Override public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) { return new CompoundTag(); }
     @Override public Component getDisplayName() { return Component.literal("GOC奇术核弹"); }
     @Override public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
         return new NukeMenu(id, inventory, this);
@@ -72,7 +72,7 @@ public final class NukeBlockEntity extends BlockEntity implements MenuProvider {
         CommandSourceStack source = new CommandSourceStack(feedback,
                 new Vec3(worldPosition.getX() + 0.5, worldPosition.getY(), worldPosition.getZ() + 0.5),
                 Vec2.ZERO, serverLevel, 2, "GOC奇术核弹", getDisplayName(), serverLevel.getServer(), player)
-                .withCallback((context, success, value) -> { if (success) feedback.success = true; });
+                .withCallback((context, success, value) -> { if (success > 0) feedback.success = true; });
         executing = true;
         boolean changed = false;
         try {

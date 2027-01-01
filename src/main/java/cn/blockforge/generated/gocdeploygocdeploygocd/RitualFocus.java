@@ -46,7 +46,7 @@ public final class RitualFocus {
             float x = RitualTimeline.satelliteX(age, i), z = RitualTimeline.satelliteZ(age, i);
             float y = RitualTimeline.satelliteHeight(age, i, mainHeight, ceiling);
             float radius = RitualSatelliteStyle.radius(i) + 1.5F;
-            int rgb = RitualSatelliteStyle.setColor(i);
+            int rgb = RitualSatelliteStyle.color(i);
             for (int j = 0; j < 4; j++) {
                 double a = j * TAU / 4 + i * 0.3;
                 Point p = new Point(x + (float) Math.cos(a) * radius, y - 0.4F, z + (float) Math.sin(a) * radius);
@@ -63,8 +63,8 @@ public final class RitualFocus {
                 Point center = polar(radius, a, mainHeight - 0.6F);
                 float alpha = channel * lanePulse(age, i) * smooth((p - i * 0.018F) * 6);
                 polygon(out, center, 1.1F + (i % 3) * 0.25F, 3 + i % 4,
-                        age * (i % 2 == 0 ? 0.018F : -0.016F), alpha, RitualSatelliteStyle.setColor(i));
-                if (quality > 0 && alpha > 0) out.star(center, 0.32F, alpha * 0.75F, RitualSatelliteStyle.setColor(i));
+                        age * (i % 2 == 0 ? 0.018F : -0.016F), alpha, RitualSatelliteStyle.color(i));
+                if (quality > 0 && alpha > 0) out.star(center, 0.32F, alpha * 0.75F, RitualSatelliteStyle.color(i));
             }
             // 先缓慢校准，继而反向锁环，最后从外围向核心依次闭合，不同时堆亮。
             float lock = smooth((p - 0.18F) / 0.20F) * (1 - smooth((p - 0.68F) / 0.24F));

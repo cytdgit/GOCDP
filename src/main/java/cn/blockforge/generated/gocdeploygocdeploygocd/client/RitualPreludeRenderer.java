@@ -46,15 +46,15 @@ final class RitualPreludeRenderer {
                 float radial = (float) Math.hypot((stroke.ax() + bx) * 0.5F, (stroke.ay() + by) * 0.5F);
                 float strength = alpha * seal.alpha() * RitualDissolve.ink(dissolve, radial);
                 line(out, matrix, stroke.ax(), stroke.ay(), bx, by, stroke.width() * 9,
-                        strength * 0.065F, seal.setColor());
+                        strength * 0.065F, seal.color());
                 line(out, matrix, stroke.ax(), stroke.ay(), bx, by, stroke.width() * 4,
-                        strength * 0.16F, seal.setColor());
+                        strength * 0.16F, seal.color());
                 line(out, matrix, stroke.ax(), stroke.ay(), bx, by, stroke.width(),
-                        strength * 0.85F, seal.setColor());
+                        strength * 0.85F, seal.color());
                 // 光笔尖只沿正在刻写的纹路闪烁，完整阵面不再叠加亮点。
                 if (reveal < 1) {
                     line(out, matrix, bx - 0.007F, by, bx + 0.007F, by, 0.003F,
-                            strength, seal.setColor());
+                            strength, seal.color());
                 }
             }
             pose.popPose();
@@ -74,7 +74,7 @@ final class RitualPreludeRenderer {
                     for (int segment = 1; segment <= (stride == 1 ? 3 : 1); segment++) {
                         RitualPrelude.Rune tail = RitualPrelude.risingRune(age - segment * 3, index);
                         trail(out, pose.last().pose(), tail.point(), head.point(), rune.size() * 0.16F,
-                                rune.alpha() * tail.alpha() * alpha * 0.42F / segment, rune.setColor(), camera);
+                                rune.alpha() * tail.alpha() * alpha * 0.42F / segment, rune.color(), camera);
                         head = tail;
                     }
                 }
@@ -96,7 +96,7 @@ final class RitualPreludeRenderer {
                             // 跨越槽位重启时不要把旧落点和新起点连成一条闪线。
                             if (tail.arrived()) break;
                             trail(out, pose.last().pose(), tail.point(), head.point(), rune.size() * 0.18F,
-                                    rune.alpha() * tail.alpha() * alpha * 0.48F / segment, rune.setColor(), camera);
+                                    rune.alpha() * tail.alpha() * alpha * 0.48F / segment, rune.color(), camera);
                             head = tail;
                         }
                     }
@@ -104,7 +104,7 @@ final class RitualPreludeRenderer {
                 // 星芒按每个目标内部的槽位稀疏采样，不能使用slot%4而漏掉六个目标。
                 if (enabled && stride <= 3 && rune.arrived() && rune.alpha() > 0 && (index / 8) % 4 == 0) {
                     float arrival = RitualPrelude.arrivalGlow(age, index, visual.sealHeight, visual.ceiling);
-                    spark(out, pose, camera, rune.point(), rune.size() * 1.8F, arrival * alpha, rune.setColor());
+                    spark(out, pose, camera, rune.point(), rune.size() * 1.8F, arrival * alpha, rune.color());
                 }
             }
         }
@@ -122,7 +122,7 @@ final class RitualPreludeRenderer {
             pose.translate(0, seal.height(), 0);
             RitualDissolveRenderer.draw(out, pose, camera, 0,
                     phase -> RitualDissolveRenderer.circle(seal.radius(), phase), 96, seal.radius(), progress,
-                    alpha, seal.setColor(), Math.max(0, seal.height() - 0.15F));
+                    alpha, seal.color(), Math.max(0, seal.height() - 0.15F));
             pose.popPose();
         }
     }
@@ -139,9 +139,9 @@ final class RitualPreludeRenderer {
         Matrix4f matrix = pose.last().pose();
         for (RitualPrelude.Stroke stroke : RitualPrelude.glyph(rune.glyph())) {
             if (glow) line(out, matrix, stroke.ax(), stroke.ay(), stroke.bx(), stroke.by(),
-                    0.16F, alpha * rune.alpha() * 0.12F, rune.setColor());
+                    0.16F, alpha * rune.alpha() * 0.12F, rune.color());
             line(out, matrix, stroke.ax(), stroke.ay(), stroke.bx(), stroke.by(),
-                    0.055F, alpha * rune.alpha(), rune.setColor());
+                    0.055F, alpha * rune.alpha(), rune.color());
         }
         pose.popPose();
     }
@@ -152,7 +152,7 @@ final class RitualPreludeRenderer {
         int count = age < RitualPrelude.RISE_START ? RitualPrelude.SEED_MOTES : RitualPrelude.SPARKS;
         for (int i = 0; i < count; i += stride) {
             RitualPrelude.Spark mote = RitualPrelude.spark(age, i);
-            spark(out, pose, camera, mote.point(), mote.size(), mote.alpha() * alpha, mote.setColor());
+            spark(out, pose, camera, mote.point(), mote.size(), mote.alpha() * alpha, mote.color());
         }
     }
 
@@ -182,8 +182,8 @@ final class RitualPreludeRenderer {
         for (int i = 0; i < RING_SEGMENTS; i += step) {
             float ax = COS[i] * halo.radius(), ay = SIN[i] * halo.radius();
             float bx = COS[i + step] * halo.radius(), by = SIN[i + step] * halo.radius();
-            line(out, matrix, ax, ay, bx, by, halo.width() * 4, alpha * halo.alpha() * 0.13F, halo.setColor());
-            line(out, matrix, ax, ay, bx, by, halo.width(), alpha * halo.alpha(), halo.setColor());
+            line(out, matrix, ax, ay, bx, by, halo.width() * 4, alpha * halo.alpha() * 0.13F, halo.color());
+            line(out, matrix, ax, ay, bx, by, halo.width(), alpha * halo.alpha(), halo.color());
         }
         pose.popPose();
     }

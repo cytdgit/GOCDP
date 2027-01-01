@@ -143,7 +143,7 @@ public final class NukeModelLoader implements IGeometryLoader<NukeModelLoader.Ge
                     Vector3f p = points[i];
                     NukeMesh.Vertex v = face.vertices.get(i);
                     quad.addVertex(p.x, p.y, p.z).setColor(255, 255, 255, 255)
-                            .uv(sprite.getU(v.u() * 16.0F / size.width), sprite.getV(v.v() * 16.0F / size.height))
+                            .setUv(sprite.getU(v.u() * 16.0F / size.width), sprite.getV(v.v() * 16.0F / size.height))
                             .uv2(0, 0).normal(normal.x, normal.y, normal.z);
                 }
             }

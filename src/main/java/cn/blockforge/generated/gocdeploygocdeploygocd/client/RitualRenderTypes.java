@@ -29,9 +29,9 @@ final class RitualRenderTypes extends RenderStateShard {
         RenderSystem.defaultBlendFunc();
     });
 
-    static final RenderType TEXTURE = RenderType.create("goc_atlas", DefaultVertexFormat.POSITION_COLOR_TEX,
+    static final RenderType TEXTURE = RenderType.create("goc_atlas", DefaultVertexFormat.POSITION_TEX_COLOR,
             VertexFormat.Mode.QUADS, 65536, false, false, RenderType.CompositeState.builder()
-                    .setShaderState(POSITION_COLOR_TEX_SHADER)
+                    
                     .setTextureState(new TextureStateShard(ATLAS, true, false))
                     .setTransparencyState(GLOW).setCullState(NO_CULL)
                     .setDepthTestState(LEQUAL_DEPTH_TEST).setWriteMaskState(COLOR_WRITE)
@@ -41,7 +41,7 @@ final class RitualRenderTypes extends RenderStateShard {
 
     private static ShaderInstance etchingRuneShader;
 
-    static final RenderType ETCHING_RUNES = RenderType.create("goc_etching_runes", DefaultVertexFormat.POSITION_COLOR_TEX,
+    static final RenderType ETCHING_RUNES = RenderType.create("goc_etching_runes", DefaultVertexFormat.POSITION_TEX_COLOR,
             VertexFormat.Mode.QUADS, 16384, false, false, RenderType.CompositeState.builder()
                     .setShaderState(new ShaderStateShard(() -> etchingRuneShader))
                     .setTextureState(new TextureStateShard(CONSTRUCTION_RUNE, false, false))
@@ -51,28 +51,28 @@ final class RitualRenderTypes extends RenderStateShard {
 
     static ShaderInstance starSea;
     static ShaderInstance refraction;
-    static final RenderType REFRACT = RenderType.create("goc_seal_refraction", DefaultVertexFormat.POSITION_COLOR_TEX,
+    static final RenderType REFRACT = RenderType.create("goc_seal_refraction", DefaultVertexFormat.POSITION_TEX_COLOR,
             VertexFormat.Mode.QUADS, 65536, false, false, RenderType.CompositeState.builder()
                     .setShaderState(new ShaderStateShard(() -> refraction)).setTransparencyState(NO_TRANSPARENCY)
                     .setCullState(NO_CULL).setDepthTestState(LEQUAL_DEPTH_TEST)
                     .setWriteMaskState(COLOR_WRITE).setOutputState(MAIN_TARGET).createCompositeState(false));
 
     static ShaderInstance bloom;
-    static final RenderType BLOOM = RenderType.create("goc_seal_bloom", DefaultVertexFormat.POSITION_COLOR_TEX,
+    static final RenderType BLOOM = RenderType.create("goc_seal_bloom", DefaultVertexFormat.POSITION_TEX_COLOR,
             VertexFormat.Mode.QUADS, 512, false, false, RenderType.CompositeState.builder()
                     .setShaderState(new ShaderStateShard(() -> bloom)).setTransparencyState(GLOW)
                     .setCullState(NO_CULL).setDepthTestState(NO_DEPTH_TEST)
                     .setWriteMaskState(COLOR_WRITE).setOutputState(MAIN_TARGET).createCompositeState(false));
 
     static ShaderInstance rest;
-    static final RenderType REST = RenderType.create("goc_rest", DefaultVertexFormat.POSITION_COLOR_TEX,
+    static final RenderType REST = RenderType.create("goc_rest", DefaultVertexFormat.POSITION_TEX_COLOR,
             VertexFormat.Mode.QUADS, 512, false, false, RenderType.CompositeState.builder()
                     .setShaderState(new ShaderStateShard(() -> rest)).setTransparencyState(NO_TRANSPARENCY)
                     .setCullState(NO_CULL).setDepthTestState(NO_DEPTH_TEST)
                     .setWriteMaskState(COLOR_WRITE).setOutputState(MAIN_TARGET).createCompositeState(false));
 
     static ShaderInstance lens;
-    static final RenderType LENS = RenderType.create("goc_seal_lens", DefaultVertexFormat.POSITION_COLOR_TEX,
+    static final RenderType LENS = RenderType.create("goc_seal_lens", DefaultVertexFormat.POSITION_TEX_COLOR,
             VertexFormat.Mode.QUADS, 65536, false, false, RenderType.CompositeState.builder()
                     .setShaderState(new ShaderStateShard(() -> lens)).setTransparencyState(NO_TRANSPARENCY)
                     .setCullState(NO_CULL).setDepthTestState(LEQUAL_DEPTH_TEST)
@@ -120,9 +120,9 @@ final class RitualRenderTypes extends RenderStateShard {
     }
 
     // 柔光包含低透明度尾部，不能用会裁掉低alpha的实体发光着色器；仅在世界合成后补绘。
-    static final RenderType ATLAS_GLOW = RenderType.create("goc_atlas_glow", DefaultVertexFormat.POSITION_COLOR_TEX,
+    static final RenderType ATLAS_GLOW = RenderType.create("goc_atlas_glow", DefaultVertexFormat.POSITION_TEX_COLOR,
             VertexFormat.Mode.QUADS, 65536, false, false, RenderType.CompositeState.builder()
-                    .setShaderState(POSITION_COLOR_TEX_SHADER)
+                    
                     .setTextureState(new TextureStateShard(ATLAS, true, false))
                     .setTransparencyState(GLOW).setCullState(NO_CULL).setDepthTestState(LEQUAL_DEPTH_TEST)
                     .setWriteMaskState(COLOR_WRITE).createCompositeState(false));
@@ -130,7 +130,7 @@ final class RitualRenderTypes extends RenderStateShard {
     private static ShaderInstance flyingRuneShader;
 
     /** 仅飞行符文输出纯白；刻写符印遵循各阵颜色，主阵图集完全不改色。 */
-    static final RenderType FLYING_RUNES = RenderType.create("goc_flying_runes", DefaultVertexFormat.POSITION_COLOR_TEX,
+    static final RenderType FLYING_RUNES = RenderType.create("goc_flying_runes", DefaultVertexFormat.POSITION_TEX_COLOR,
             VertexFormat.Mode.QUADS, 65536, false, false, RenderType.CompositeState.builder()
                     .setShaderState(new ShaderStateShard(() -> flyingRuneShader))
                     .setTextureState(new TextureStateShard(CONSTRUCTION_RUNE, false, false))
@@ -143,10 +143,10 @@ final class RitualRenderTypes extends RenderStateShard {
         @SubscribeEvent
         public static void register(RegisterShadersEvent event) throws IOException {
             event.registerShader(new ShaderInstance(event.getResourceProvider(),
-                    ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "flying_rune"), DefaultVertexFormat.POSITION_COLOR_TEX),
+                    ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "flying_rune"), DefaultVertexFormat.POSITION_TEX_COLOR),
                     shader -> flyingRuneShader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(),
-                    ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "etching_rune"), DefaultVertexFormat.POSITION_COLOR_TEX),
+                    ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "etching_rune"), DefaultVertexFormat.POSITION_TEX_COLOR),
                     shader -> etchingRuneShader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(),
                     ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "opaque_beam"), DefaultVertexFormat.POSITION_COLOR),
@@ -165,7 +165,7 @@ final class RitualRenderTypes extends RenderStateShard {
             bloom = null;
             try {
                 event.registerShader(new ShaderInstance(event.getResourceProvider(),
-                        ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "seal_bloom"), DefaultVertexFormat.POSITION_COLOR_TEX),
+                        ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "seal_bloom"), DefaultVertexFormat.POSITION_TEX_COLOR),
                         shader -> bloom = shader);
             } catch (IOException | RuntimeException unavailable) {
                 com.mojang.logging.LogUtils.getLogger().warn("GOCDP: 阵面柔光不可用，保留笔画发光", unavailable);
@@ -173,7 +173,7 @@ final class RitualRenderTypes extends RenderStateShard {
             rest = null;
             try {
                 event.registerShader(new ShaderInstance(event.getResourceProvider(),
-                        ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "rest"), DefaultVertexFormat.POSITION_COLOR_TEX),
+                        ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "rest"), DefaultVertexFormat.POSITION_TEX_COLOR),
                         shader -> rest = shader);
             } catch (IOException | RuntimeException unavailable) {
                 com.mojang.logging.LogUtils.getLogger().warn("GOCDP: 休止符后处理不可用，保留空间几何", unavailable);
@@ -181,7 +181,7 @@ final class RitualRenderTypes extends RenderStateShard {
             lens = null;
             try {
                 event.registerShader(new ShaderInstance(event.getResourceProvider(),
-                        ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "seal_lens"), DefaultVertexFormat.POSITION_COLOR_TEX),
+                        ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "seal_lens"), DefaultVertexFormat.POSITION_TEX_COLOR),
                         shader -> lens = shader);
             } catch (IOException | RuntimeException unavailable) {
                 com.mojang.logging.LogUtils.getLogger().warn("GOCDP: 蓝阵和巨阵透镜不可用，保留独立分层和自发光", unavailable);
@@ -189,7 +189,7 @@ final class RitualRenderTypes extends RenderStateShard {
             refraction = null;
             try {
                 event.registerShader(new ShaderInstance(event.getResourceProvider(),
-                        ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "seal_refraction"), DefaultVertexFormat.POSITION_COLOR_TEX),
+                        ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "seal_refraction"), DefaultVertexFormat.POSITION_TEX_COLOR),
                         shader -> refraction = shader);
             } catch (IOException | RuntimeException unavailable) {
                 com.mojang.logging.LogUtils.getLogger().warn("GOCDP: 背景折射不可用，保留阵面几何波纹", unavailable);

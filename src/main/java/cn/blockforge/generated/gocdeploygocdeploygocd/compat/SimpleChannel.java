@@ -18,12 +18,20 @@ public class SimpleChannel {
         public final int id;
         public final Class<?> clazz;
         public final BiConsumer<Object, FriendlyByteBuf> encoder;
-        public final Function<FriendlyByteBuf, Object> decoder;
+        public final BiConsumer<Object, FriendlyByteBuf> decoder;
         public final BiConsumer<Object, Supplier<NetworkEvent.Context>> handler;
-        public Registered(int id, Class<?> clazz, BiConsumer<Object, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, Object> decoder, BiConsumer<Object, Supplier<NetworkEvent.Context>> handler) {
+        public Registered(int id, Class<?> clazz, BiConsumer<Object, FriendlyByteBuf> encoder, BiConsumer<Object, FriendlyByteBuf> decoder, BiConsumer<Object, Supplier<NetworkEvent.Context>> handler) {
             this.id = id; this.clazz = clazz; this.encoder = encoder; this.decoder = decoder; this.handler = handler;
         }
-        public Object decode(FriendlyByteBuf buf) { return decoder.apply(buf); }
+        public Object decode(FriendlyByteBuf buf) {
+            try {
+                Object msg = clazz.getDeclaredConstructor().newInstance();
+                decoder.accept(msg, buf);
+                return msg;
+            } catch (Exception e) {
+                throw new RuntimeException("Decode failed for " + clazz, e);
+            }
+        }
     }
 
     public SimpleChannel() {
@@ -32,17 +40,17 @@ public class SimpleChannel {
     }
 
     @SuppressWarnings("unchecked")
-    public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, MSG> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler) {
+    public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, BiConsumer<MSG, FriendlyByteBuf> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler) {
         Registered r = new Registered(id, clazz,
             (msg, buf) -> encoder.accept((MSG) msg, buf),
-            buf -> decoder.apply(buf),
+            (msg, buf) -> decoder.accept((MSG) msg, buf),
             (msg, ctx) -> handler.accept((MSG) msg, ctx));
         messages.put(id, r);
         classMessages.put(clazz, r);
         return this;
     }
 
-    public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, MSG> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler, Optional<NetworkDirection> direction) {
+    public <MSG> SimpleChannel registerMessage(int id, Class<MSG> clazz, BiConsumer<MSG, FriendlyByteBuf> encoder, BiConsumer<MSG, FriendlyByteBuf> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler, Optional<NetworkDirection> direction) {
         return registerMessage(id, clazz, encoder, decoder, handler);
     }
 

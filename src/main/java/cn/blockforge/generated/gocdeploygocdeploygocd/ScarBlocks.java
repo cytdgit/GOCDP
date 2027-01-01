@@ -1,6 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-import java.util.*;
+
+import net.neoforged.neoforge.registries.DeferredHolder;import java.util.*;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,7 +17,7 @@ import net.neoforged.neoforge.registries.*;
 
 /** Ordinary saved blocks only. No ticking block entities, leaf decay, falling ash or fire spread. */
 public final class ScarBlocks {
-    private static final Map<String,RegistryObject<Block>> blocks=new LinkedHashMap<>();
+    private static final Map<String,DeferredHolder<Block, Block>> blocks=new LinkedHashMap<>();
     private static final String[] wood={"oak","spruce","birch","jungle","acacia","dark_oak","mangrove","cherry","bamboo"};
     private static final Map<Block,Block> logs=new IdentityHashMap<>();
     private static BlockBehaviour.Properties stone(){

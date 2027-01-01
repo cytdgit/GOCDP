@@ -28,7 +28,7 @@ final class RitualBuffers {
     private static final ResourceLocation RUNE_MASK = id("runtime/construction_rune_alpha");
     private static final RenderType MAIN = RenderType.entityTranslucentEmissive(ATLAS, false);
     private static final RenderType MASKED_RUNE = RenderType.entityTranslucentEmissive(RUNE_MASK, false);
-    private final MultiBufferSource.BufferSource source = MultiBufferSource.immediate(new BufferBuilder(131072));
+    private final MultiBufferSource.BufferSource source = MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.ByteBufferBuilder(131072));
     private boolean compatible;
     private static boolean masksReady;
 
@@ -89,6 +89,8 @@ final class RitualBuffers {
 
     /** 按四边形计算真实法线，完整提交 NEW_ENTITY，包含双面阵面、竖直光柱和倾斜符文。 */
     private static final class EmissiveVertices implements VertexConsumer {
+        @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
+        @Override public VertexConsumer setNormal(net.minecraft.client.renderer.block.ModelBlockRenderer.Pose pose, float x, float y, float z) { return this; }
         private final VertexConsumer target;
         private final boolean white;
         private final double[][] positions = new double[4][3];
@@ -121,8 +123,8 @@ final class RitualBuffers {
             double length = Math.sqrt(nx * nx + ny * ny + nz * nz);
             if (length < 1.0E-10) { nx = 0; ny = 1; nz = 0; length = 1; }
             for (int i = 0; i < 4; i++) {
-                target.addVertex(positions[i][0], positions[i][1], positions[i][2])
-                        .setColor(colors[i][0], colors[i][1], colors[i][2], colors[i][3]).uv(uv[i][0], uv[i][1])
+                target.addVertex((float)positions[i][0], (float)positions[i][1], (float)positions[i][2])
+                        .setColor(colors[i][0], colors[i][1], colors[i][2], colors[i][3]).setUv(uv[i][0], uv[i][1])
                         .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT)
                         .normal((float) (nx / length), (float) (ny / length), (float) (nz / length));
             }

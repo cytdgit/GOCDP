@@ -29,7 +29,7 @@ public final class NukeClient {
         });
     }
     @SubscribeEvent public static void registerModels(ModelEvent.RegisterGeometryLoaders event) {
-        event.register("nuke_bbmodel", new NukeModelLoader());
+        event.register(ResourceLocation.fromNamespaceAndPath(GeneratedMod.MOD_ID, "nuke_bbmodel"), new NukeModelLoader());
     }
     private NukeClient() { }
 }

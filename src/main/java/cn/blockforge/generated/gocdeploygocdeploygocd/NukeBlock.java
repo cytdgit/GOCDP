@@ -36,11 +36,12 @@ import cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkHooks;
 
 /** 两个完整碰撞格，只有下半部保存命令和状态；上下半部分别渲染原始模型对应网格。 */
 public final class NukeBlock extends BaseEntityBlock {
+    @Override protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() { return simpleCodec(NukeBlock::new); }
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public NukeBlock() {
         super(Properties.of().mapColor(MapColor.METAL).strength(5, 1200).sound(SoundType.EMPTY)
-                .noParticlesOnBreak().noOcclusion().isViewBlocking((state, level, pos) -> false)
+                .noOcclusion().isViewBlocking((state, level, pos) -> false)
                 .isSuffocating((state, level, pos) -> false).pushReaction(PushReaction.BLOCK));
         registerDefaultState(stateDefinition.any().setValue(HALF, DoubleBlockHalf.LOWER).setValue(FACING, Direction.NORTH));
     }
@@ -77,7 +78,7 @@ public final class NukeBlock extends BaseEntityBlock {
         if (lower && direction == Direction.DOWN && !state.canSurvive(level, pos)) return Blocks.AIR.defaultBlockState();
         return super.updateShape(state, direction, neighbor, level, pos, neighborPos);
     }
-    @Override public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    @Override public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         // 上半部本身不掉落；生存拆上半部时手动结算下半部一次，创造不掉落。
         if (!level.isClientSide && state.getValue(HALF) == DoubleBlockHalf.UPPER) {
             BlockPos base = pos.below();
@@ -87,7 +88,7 @@ public final class NukeBlock extends BaseEntityBlock {
                 level.setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
             }
         }
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
     @Override public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {

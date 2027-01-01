@@ -8,11 +8,11 @@ import net.neoforged.fml.config.ModConfig;
 public final class GeneratedMod {
     public static final String MOD_ID = "gocdeploy_gocdeploy_gocd";
 
-    public GeneratedMod() {
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, RitualConfig.COMMON);
-        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, RitualConfig.CLIENT);
+    public GeneratedMod(net.neoforged.fml.ModContainer modContainer) {
+        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, RitualConfig.COMMON);
+        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, RitualConfig.CLIENT);
         ScarData.register();
         RitualNetwork.register();
-        NukeRegistry.register(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        NukeRegistry.register(modContainer.getEventBus());
     }
 }
