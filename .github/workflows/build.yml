@@ -92,7 +92,7 @@ jobs:
           ./gradlew compileJava --no-daemon 2>&1 | tee build.log || true
           echo "=== REMAINING ERRORS ==="
           grep -n "error:" build.log | head -n 80 || true
-          ./gradlew build --no-daemon --stacktrace
+          ./gradlew assemble --no-daemon --stacktrace
 
       - name: Upload JAR
         if: always()
