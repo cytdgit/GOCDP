@@ -1,71 +1,73 @@
-name: Force Migrate and Build
+name: Clean Build 1.21.1 NeoForge
 
 on:
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  migrate-build:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: 1.21.1-neoforge
 
-      - name: Force migrate imports to NeoForge
-        run: |
-          echo "=== Replacing Forge imports ==="
-          find src/main/java -name "*.java" -exec sed -i \
-            -e 's/net\.minecraftforge\.api\.distmarker/net.neoforged.api.distmarker/g' \
-            -e 's/net\.minecraftforge\.eventbus\.api/net.neoforged.bus.api/g' \
-            -e 's/net\.minecraftforge\.fml\.common\.Mod\.EventBusSubscriber/net.neoforged.fml.common.EventBusSubscriber/g' \
-            -e 's/net\.minecraftforge\.fml\.common\.Mod/net.neoforged.fml.common.Mod/g' \
-            -e 's/net\.minecraftforge\.fml\.common/net.neoforged.fml.common/g' \
-            -e 's/net\.minecraftforge\.fml\.config/net.neoforged.fml.config/g' \
-            -e 's/net\.minecraftforge\.fml\.util/net.neoforged.fml.util/g' \
-            -e 's/net\.minecraftforge\.fml\.ModLoadingContext/net.neoforged.fml.ModLoadingContext/g' \
-            -e 's/net\.minecraftforge\.common\.ForgeConfigSpec/net.neoforged.neoforge.common.ModConfigSpec/g' \
-            -e 's/ForgeConfigSpec/ModConfigSpec/g' \
-            -e 's/net\.minecraftforge\.common\.Tags/net.neoforged.neoforge.common.Tags/g' \
-            -e 's/net\.minecraftforge\.client\.event/net.neoforged.neoforge.client.event/g' \
-            -e 's/net\.minecraftforge\.event/net.neoforged.neoforge.event/g' \
-            -e 's/net\.minecraftforge\.network\.PacketDistributor/net.neoforged.neoforge.network.PacketDistributor/g' \
-            -e 's/net\.minecraftforge\.network\.NetworkHooks/net.neoforged.neoforge.network.NetworkHooks/g' \
-            -e 's/@Mod\.EventBusSubscriber/@EventBusSubscriber/g' \
-            {} +
-          echo "=== Done ==="
+      - name: 清空旧缓存
+        run: rm -rf ~/.gradle/caches
 
-      - name: Commit migrated sources
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/main/java
-          git diff --cached --stat
-          if ! git diff --cached --quiet; then
-            git commit -m "Force migrate imports to NeoForge 1.21.1"
-            git push
-          else
-            echo "No changes to commit"
-          fi
-
-      - name: Set up JDK 21
+      - name: 安装 Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      - name: Setup Gradle
+      - name: 准备 Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build and show errors
+      - name: 更新并构建
         run: |
+          gradle wrapper --gradle-version 8.10.2
           chmod +x gradlew
-          ./gradlew compileJava --no-daemon 2>&1 | tee build.log || true
-          echo "=== REMAINING ERRORS ==="
-          grep -n "error:" build.log | head -n 80 || true
-          # 如果上面没错误，再跑完整 build
-          if ! grep -q "error:" build.log; then
-            ./gradlew build --no-daemon
-          fi
+          ./gradlew build --no-daemon --stacktrace
+
+      - name: 上传 JAR
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gocdp-1.21.1-jar
+          path: build/libs/*.jarname: Clean Build 1.21.1 NeoForge
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1.21.1-neoforge
+
+      - name: 清空旧缓存
+        run: rm -rf ~/.gradle/caches
+
+      - name: 安装 Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: 准备 Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: 更新并构建
+        run: |
+          gradle wrapper --gradle-version 8.10.2
+          chmod +x gradlew
+          ./gradlew build --no-daemon --stacktrace
+
+      - name: 上传 JAR
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gocdp-1.21.1-jar
+          path: build/libs/*.jar
