@@ -1,6 +1,7 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
-import net.minecraft.core.*;
+
+import net.minecraft.resources.ResourceLocation;import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.*;
 import net.minecraft.server.level.ServerLevel;

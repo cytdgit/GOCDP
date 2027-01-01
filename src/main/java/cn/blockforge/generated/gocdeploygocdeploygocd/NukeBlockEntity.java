@@ -72,7 +72,7 @@ public final class NukeBlockEntity extends BlockEntity implements MenuProvider {
         CommandSourceStack source = new CommandSourceStack(feedback,
                 new Vec3(worldPosition.getX() + 0.5, worldPosition.getY(), worldPosition.getZ() + 0.5),
                 Vec2.ZERO, serverLevel, 2, "GOC奇术核弹", getDisplayName(), serverLevel.getServer(), player)
-                .withCallback((context, success, value) -> { if (success > 0) feedback.success = true; });
+                .withCallback((context, success) -> { if (success > 0) feedback.success = true; });
         executing = true;
         boolean changed = false;
         try {

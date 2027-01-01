@@ -109,9 +109,7 @@ public final class NukeModelLoader implements IGeometryLoader<NukeModelLoader.Ge
         }
 
         @Override
-        public BakedModel bake(IGeometryBakingContext context, ModelBaker baker,
-                               Function<Material, TextureAtlasSprite> spriteGetter, ModelState state,
-                               ItemOverrides overrides, ResourceLocation location) {
+        public BakedModel bake(IGeometryBakingContext context, net.neoforged.neoforge.client.model.baker.ModelBaker baker, java.util.function.Function<net.minecraft.client.resources.model.Material, net.minecraft.client.renderer.texture.TextureAtlasSprite> spriteGetter, net.minecraft.client.resources.model.ModelState modelState, net.minecraft.client.renderer.block.model.ItemOverrides overrides) {
             SimpleBakedModel.Builder result = new SimpleBakedModel.Builder(false, context.useBlockLight(),
                     context.isGui3d(), context.getTransforms(), overrides);
             result.particle(spriteGetter.apply(context.getMaterial("particle")));
@@ -132,7 +130,7 @@ public final class NukeModelLoader implements IGeometryLoader<NukeModelLoader.Ge
                 }
                 Vector3f normal = new Vector3f(points[1]).sub(points[0])
                         .cross(new Vector3f(points[2]).sub(points[0])).normalize();
-                QuadBakingVertexConsumer quad = new QuadBakingVertexConsumer(result::addUnculledFace);
+                QuadBakingVertexConsumer quad = new QuadBakingVertexConsumer();
                 quad.setSprite(sprite);
                 quad.setTintIndex(-1);
                 quad.setDirection(Direction.getNearest(normal.x, normal.y, normal.z));
@@ -144,7 +142,7 @@ public final class NukeModelLoader implements IGeometryLoader<NukeModelLoader.Ge
                     NukeMesh.Vertex v = face.vertices.get(i);
                     quad.addVertex(p.x, p.y, p.z).setColor(255, 255, 255, 255)
                             .setUv(sprite.getU(v.u() * 16.0F / size.width), sprite.getV(v.v() * 16.0F / size.height))
-                            .uv2(0, 0).normal(normal.x, normal.y, normal.z);
+                            .setLight(0, 0).normal(normal.x, normal.y, normal.z);
                 }
             }
             return result.build(context.getRenderType(ResourceLocation.fromNamespaceAndPath("minecraft", "cutout")));

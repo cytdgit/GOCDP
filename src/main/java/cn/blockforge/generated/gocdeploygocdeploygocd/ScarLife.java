@@ -4,7 +4,8 @@ package cn.blockforge.generated.gocdeploygocdeploygocd;
 
 
 
-import net.neoforged.neoforge.event.tick.EntityTickEvent;import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;import net.neoforged.bus.api.SubscribeEvent;import net.neoforged.fml.common.EventBusSubscriber;import java.util.*;
+
+import net.minecraft.resources.ResourceLocation;import net.neoforged.neoforge.event.tick.EntityTickEvent;import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;import net.neoforged.bus.api.SubscribeEvent;import net.neoforged.fml.common.EventBusSubscriber;import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
@@ -23,7 +24,7 @@ import net.neoforged.fml.common.Mod;
 
 @EventBusSubscriber(modid=GeneratedMod.MOD_ID)
 public final class ScarLife {
-    private static final UUID LIMIT=UUID.fromString("d282a3e1-b2c8-4d16-bcd4-220161120010");
+    private static final ResourceLocation LIMIT=UUID.fromString("d282a3e1-b2c8-4d16-bcd4-220161120010");
     private record Sample(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim,Vec3 pos){}
     private static final Map<LivingEntity,Sample> history=new WeakHashMap<>();
     static boolean exempt(LivingEntity e){
@@ -63,7 +64,7 @@ public final class ScarLife {
     public static void spawn(MobSpawnEvent.SpawnPlacementCheck event){
         if(event.getSpawnType()!=MobSpawnType.NATURAL || !(event.getLevel() instanceof ServerLevel l))return;
         BlockPos p=event.getPos();
-        if(blocked(l,p.getX()+.5,p.getZ()+.5))event.setResult(Event.Result.DENY);
+        if(blocked(l,p.getX()+.5,p.getZ()+.5))event.setCanceled(true);
     }
     private static final String GENERATED="gocdp:check_generated_spawn";
     @SubscribeEvent public static void finalizeMob(FinalizeSpawnEvent event){
@@ -86,7 +87,7 @@ public final class ScarLife {
     }
     @SubscribeEvent public static void tick(EntityTickEvent.Post event){
         var e=event.getEntity();
-        if(e.level() instanceof ServerLevel l && e.isAlive()) apply(l,e,true);
+        if(e.level() instanceof ServerLevel l && e instanceof net.minecraft.world.entity.LivingEntity le && le.isAlive()) apply(l,le,true);
     }
     static void refresh(ServerLevel l){
         for(var e:new ArrayList<>(history.keySet())) if(e!=null && e.level()==l)apply(l,e,false);
@@ -120,7 +121,7 @@ public final class ScarLife {
         if(f<1 && old!=null && (Math.abs(old.getAmount()-(f-1))<.003 || e.tickCount%4!=0))return;
         if(old==null || Math.abs(old.getAmount()-(f-1))>1e-6){
             if(old!=null)max.removeModifier(LIMIT);
-            if(f<1)max.addTransientModifier(new AttributeModifier(LIMIT,"GOCDP Rest",f-1,AttributeModifier.Operation.MULTIPLY_TOTAL));
+            if(f<1)max.addTransientModifier(new AttributeModifier(LIMIT, f-1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
         if(e.getHealth()>e.getMaxHealth()){
             e.setHealth(e.getMaxHealth());

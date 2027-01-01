@@ -23,7 +23,7 @@ public final class NukeRegistry {
     public static final DeferredHolder<Item, Item> NUKE_ITEM = ITEMS.register("goc_nuke", () -> new BlockItem(NUKE.get(), new Item.Properties()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NukeBlockEntity>> NUKE_ENTITY = ENTITIES.register("goc_nuke",
             () -> BlockEntityType.Builder.of(NukeBlockEntity::new, NUKE.get()).build(null));
-    public static final DeferredHolder<MenuType<?>, MenuType<NukeMenu>> NUKE_MENU = MENUS.register("goc_nuke", () -> IForgeMenuType.create(NukeMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<NukeMenu>> NUKE_MENU = MENUS.register("goc_nuke", () -> IMenuTypeExtension.create(NukeMenu::new));
 
     public static final DeferredHolder<Item, Item> HAT = ITEMS.register("christmas_hat", ChristmasHat::new);
     private static final DeferredRegister<CreativeModeTab> TABS =

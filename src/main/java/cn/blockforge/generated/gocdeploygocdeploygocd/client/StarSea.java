@@ -172,7 +172,7 @@ final class StarSea {
         var window=m.getWindow();
         float ratio=(float)window.getWidth()/Math.max(1,window.getHeight());
         float half=(float)Math.tan(Math.toRadians(m.options.fov().get()*.5));
-        float dt=m.isPaused()?0:m.getFrameTime();
+        float dt=m.isPaused()?0:m.getTimer().getGameTimeDeltaPartialTick(false);
         boolean recover=exit>SeaTimeline.DARK;
         boolean live=recover && exit<SeaTimeline.CONTROL && copyFrame();
         float elapsed=exit==0||exit==SeaTimeline.DARK?exit:exit+dt;
@@ -197,7 +197,7 @@ final class StarSea {
         else RenderSystem.disableBlend();
         try{
             RenderSystem.setShader(()->shader);
-            var b=Tesselator.getInstance().getBuilder();
+            var b=Tesselator.getInstance().begin(net.minecraft.client.renderer.RenderType.CHUNK_BUFFER_LAYER.mode(), net.minecraft.client.renderer.RenderType.CHUNK_BUFFER_LAYER.format());
             b.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION);
             b.addVertex(-1,-1,0);b.addVertex(1,-1,0);
             b.addVertex(1,1,0);b.addVertex(-1,1,0);

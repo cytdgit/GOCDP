@@ -36,6 +36,7 @@ import cn.blockforge.generated.gocdeploygocdeploygocd.compat.NetworkHooks;
 
 /** 两个完整碰撞格，只有下半部保存命令和状态；上下半部分别渲染原始模型对应网格。 */
 public final class NukeBlock extends BaseEntityBlock {
+    public NukeBlock(Properties properties) { super(properties); }
     @Override protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() { return simpleCodec(NukeBlock::new); }
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -90,8 +91,7 @@ public final class NukeBlock extends BaseEntityBlock {
         }
         return return super.playerWillDestroy(level, pos, state, player);
     }
-    @Override public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                          InteractionHand hand, BlockHitResult hit) {
+    @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer
                 && level.getBlockEntity(basePos(state, pos)) instanceof NukeBlockEntity entity) {
             NetworkHooks.openScreen(serverPlayer, entity, entity.getBlockPos());

@@ -31,8 +31,7 @@ public final class ChristmasHat extends Item implements Equipable {
         return swapWithEquipmentSlot(this,level,player,hand);
     }
 
-    @Override public void appendHoverText(ItemStack stack, Level level, java.util.List<Component> lines,
-                                          net.minecraft.world.item.TooltipFlag flag) {
+    @Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
         lines.add(Component.translatable("item.gocdeploy_gocdeploy_gocd.christmas_hat.desc")
                 .withStyle(net.minecraft.ChatFormatting.GRAY));
     }

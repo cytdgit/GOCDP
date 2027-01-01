@@ -2,7 +2,7 @@ package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
 
 
-import net.minecraft.world.level.chunk.status.ChunkStatus;import net.minecraft.world.phys.CollisionContext;import cn.blockforge.generated.gocdeploygocdeploygocd.*;
+import net.minecraft.world.level.chunk.status.ChunkStatus;import net.minecraft.world.phys.shapes.CollisionContext;import cn.blockforge.generated.gocdeploygocdeploygocd.*;
 import cn.blockforge.generated.gocdeploygocdeploygocd.client.rest.*;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
@@ -42,7 +42,7 @@ final class RestEffects {
         Vec3 center=origin.add(x,near,z);
         if (!loaded(BlockPos.containing(center))) {incomplete=true;return null;}
         var hit=level.clip(new ClipContext(center.add(0,7,0),center.add(0,-7,0),
-                ClipContext.Block.COLLIDER,ClipContext.Fluid.ANY, net.minecraft.world.phys.CollisionContext.empty()));
+                ClipContext.Block.COLLIDER,ClipContext.Fluid.ANY, net.minecraft.world.phys.shapes.CollisionContext.empty()));
         if (hit.getType()==HitResult.Type.MISS) {
             if(x==0 && z==0) incomplete=true;
             return null;
@@ -71,7 +71,7 @@ final class RestEffects {
             if (t>=42 && t<46 && a.lengthSqr()<420*420 && RitualConfig.REST_MODE.get()==0) {
                 double visible=0;
                 for (int h:new int[]{1,5,12}) {
-                    var hit=level.clip(new ClipContext(eye,v.origin.add(0,h,0),ClipContext.Block.VISUAL,ClipContext.Fluid.NONE, net.minecraft.world.phys.CollisionContext.empty()));
+                    var hit=level.clip(new ClipContext(eye,v.origin.add(0,h,0),ClipContext.Block.VISUAL,ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
                     if (hit.getType()==HitResult.Type.MISS) visible+=1./3;
                 }
                 peak=(float)Impact.at(t,new Impact.View(Impact.Mode.FULL,a.length(),
@@ -205,7 +205,7 @@ final class RestEffects {
                 out.addVertex(pose.pose(),(v&1)*2-1,(v&2)-1,(v&4)/2-1)
                     .setColor(light,light,Math.min(255,light+14),(int)(alpha*255))
                     .setUv(j==1||j==2?sprite.getU1():sprite.getU0(),j<2?sprite.getV1():sprite.getV0())
-                    .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xf000f0)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xf000f0)
                     .normal(pose.normal(),k<2?sign:0,k/2==1?sign:0,k>=4?sign:0);
             }
         }

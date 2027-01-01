@@ -89,8 +89,12 @@ final class RitualBuffers {
 
     /** 按四边形计算真实法线，完整提交 NEW_ENTITY，包含双面阵面、竖直光柱和倾斜符文。 */
     private static final class EmissiveVertices implements VertexConsumer {
+@Override public VertexConsumer setUv2(int u, int v) { return this; }
+@Override public VertexConsumer setOverlay(int packedOverlay) { return this; }
+@Override public VertexConsumer setLight(int packedLight) { return this; }
+@Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
         @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
-        @Override public VertexConsumer setNormal(net.minecraft.client.renderer.block.ModelBlockRenderer.Pose pose, float x, float y, float z) { return this; }
+        
         private final VertexConsumer target;
         private final boolean white;
         private final double[][] positions = new double[4][3];
@@ -125,7 +129,7 @@ final class RitualBuffers {
             for (int i = 0; i < 4; i++) {
                 target.addVertex((float)positions[i][0], (float)positions[i][1], (float)positions[i][2])
                         .setColor(colors[i][0], colors[i][1], colors[i][2], colors[i][3]).setUv(uv[i][0], uv[i][1])
-                        .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT)
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT)
                         .normal((float) (nx / length), (float) (ny / length), (float) (nz / length));
             }
             index = 0;

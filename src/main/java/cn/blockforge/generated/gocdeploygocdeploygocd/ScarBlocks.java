@@ -1,7 +1,8 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd;
 
 
-import net.neoforged.neoforge.registries.DeferredHolder;import java.util.*;
+
+import net.minecraft.core.registries.BuiltInRegistries;import net.neoforged.neoforge.registries.DeferredHolder;import java.util.*;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;

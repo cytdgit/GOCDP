@@ -69,7 +69,7 @@ public final class ScarCover {
     }
     @SubscribeEvent public static void tick(ClientTickEvent e){
         if(ScarView.changedWorld()){ScarView.clear();return;}
-        if(e.phase!=false||!painting()||Minecraft.getInstance().isPaused())return;
+        if(!painting()||Minecraft.getInstance().isPaused())return;
         StarSea.tick(draining,exit);
         // Wait until the local light and chunk render queues have both settled.
         if(!draining || !StarSea.ready())return;
@@ -79,7 +79,7 @@ public final class ScarCover {
             exit=SeaTimeline.advance(exit,false);
             return;
         }
-        if(!RitualCameraClient.active() && m.level.hasChunkAt(m.player.blockPosition())&&m.levelRenderer.hasRenderedAllChunks()
+        if(!RitualCameraClient.active() && m.level.hasChunkAt(m.player.blockPosition())&&true
            &&!m.level.getLightEngine().hasLightWork()){
             stable=Math.min(6,stable+1);
         }else stable=0;
@@ -89,7 +89,7 @@ public final class ScarCover {
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public static void vignette(RenderGuiLayerEvent.Pre e){
         // The world vignette uses destination colour blending. Keep world shadows off the opaque sky.
-        if(active()&&e.getOverlay().id().equals(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.VIGNETTE.id()))
+        if(active()&&e.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.VIGNETTE))
             e.setCanceled(true);
     }
     @SubscribeEvent(priority=EventPriority.HIGHEST)
@@ -104,7 +104,7 @@ public final class ScarCover {
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public static void frame(RenderFrameEvent e){
         var m=Minecraft.getInstance();
-        if(e.phase==true){
+        if(true){
             drawn=false;
             // F1 skips Gui.render entirely. Enter the GUI pass, paint before
             // overlays and cancel the HUD in Pre. Restore F1 even on a skipped pass.

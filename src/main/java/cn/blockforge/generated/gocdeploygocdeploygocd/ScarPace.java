@@ -20,7 +20,7 @@ final class ScarPace {
     }
     static String metrics(MinecraftServer s,boolean fast){
         return String.format(Locale.ROOT,"%s 堆 %d/%d MiB 均值 %.1f ms/tick",
-            fast?"激进":"常规",used()>>20,Runtime.getRuntime().maxMemory()>>20,(float)(java.util.Arrays.stream(s.getTickTimes()).average().orElse(0L) / 1_000_000.0));
+            fast?"激进":"常规",used()>>20,Runtime.getRuntime().maxMemory()>>20,(float)(java.util.Arrays.stream(s.getTickTimesNanos()).average().orElse(0L) / 1_000_000.0));
     }
     Limits sample(MinecraftServer server,boolean fast){
         boolean light=false;
@@ -38,7 +38,7 @@ final class ScarPace {
         // probe/ticket periodically, so an unloaded last chunk cannot stall forever.
         boolean recovering=cool>0;
         if(recovering)cool--;
-        return select(fast,heap,(float)(java.util.Arrays.stream(server.getTickTimes()).average().orElse(0L) / 1_000_000.0),recovering,lightTicks,pressure);
+        return select(fast,heap,(float)(java.util.Arrays.stream(server.getTickTimesNanos()).average().orElse(0L) / 1_000_000.0),recovering,lightTicks,pressure);
     }
     static Limits select(boolean fast,double heap,double ms,boolean gc,int lights,int pressure){
         if(fast&&heap>=85 && pressure%100!=0)

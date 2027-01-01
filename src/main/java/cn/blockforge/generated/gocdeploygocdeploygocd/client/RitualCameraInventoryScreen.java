@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 public final class RitualCameraInventoryScreen extends Screen {
     public RitualCameraInventoryScreen() { super(Component.literal("物品栏 · GOC奇术打击观赏中")); }
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
-        renderBackground(graphics);
+        renderBackground(graphics, 0, 0, 0);
         int left = (width - 194) / 2, top = (height - 160) / 2;
         graphics.fill(left, top, left + 194, top + 160, 0xEE171122);
         graphics.drawString(font, "物品栏 · 旁观只读", left + 8, top + 9, 0xE8CEFF, false);

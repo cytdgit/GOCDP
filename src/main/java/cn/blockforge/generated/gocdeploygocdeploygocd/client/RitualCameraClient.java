@@ -69,13 +69,13 @@ public final class RitualCameraClient {
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (event.phase == true && active()) {
+        if (active()) {
             // 只消耗会改变视点/旁观目标的按键，聊天和Esc不拦截。
             while (mc.options.keyTogglePerspective.consumeClick()) { }
             for (var key : mc.options.keyHotbarSlots) while (key.consumeClick()) { }
             if (mc.screen == null && mc.options.keyInventory.consumeClick()) openInventory();
         }
-        if (event.phase != false || mc.isPaused()) return;
+        if (mc.isPaused()) return;
         ticks++;
         if (state == null) return;
         if (mc.player == null || mc.level == null || ticks - received > 100
@@ -95,7 +95,7 @@ public final class RitualCameraClient {
             anchor.setInvisible(true);
             anchor.setNoGravity(true);
         }
-        float partial = mc.isPaused() ? 0 : event.getPartialTick().getGameTimeDeltaPartialTick(false).getGameTimeDeltaPartialTick(false);
+        float partial = mc.isPaused() ? 0 : event.getPartialTick();
         RitualCameraReturn.Frame pose = frame(partial);
         anchor.moveTo(pose.x(), pose.y(), pose.z(), pose.yaw(), pose.pitch());
         anchor.setOldPosAndRot();
@@ -111,7 +111,7 @@ public final class RitualCameraClient {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void angles(ViewportEvent.ComputeCameraAngles event) {
         if (!active() || anchor == null) return;
-        float partial = Minecraft.getInstance().isPaused() ? 0 : (float) event.getPartialTick().getGameTimeDeltaPartialTick(false).getGameTimeDeltaPartialTick(false);
+        float partial = Minecraft.getInstance().isPaused() ? 0 : (float) event.getPartialTick();
         RitualCameraReturn.Frame pose = frame(partial);
         event.setYaw(pose.yaw()); event.setPitch(pose.pitch()); event.setRoll(0);
     }

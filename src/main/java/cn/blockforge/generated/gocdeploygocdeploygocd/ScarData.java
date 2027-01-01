@@ -20,8 +20,8 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 
 @EventBusSubscriber(modid=GeneratedMod.MOD_ID)
 public final class ScarData extends SavedData {
-    public static final SavedData.Factory<ScarData> FACTORY = new SavedData.Factory<>(ScarData::new, ScarData::load, null);
-    public static final SavedData.Factory<ScarData> FACTORY = new SavedData.Factory<>(ScarData::new, ScarData::load, null);
+    public static final SavedData.Factory<ScarData> FACTORY = new SavedData.Factory<ScarData>(ScarData::new, (tag, regs) -> ScarData.load(tag), null);
+    public static final SavedData.Factory<ScarData> FACTORY = new SavedData.Factory<ScarData>(ScarData::new, (tag, regs) -> ScarData.load(tag), null);
     private static GameRules.Key<GameRules.BooleanValue> rule,ultra,aggressive;
     private static final Map<MinecraftServer,ScarPace> pacing=new WeakHashMap<>();
     static boolean fast(ServerLevel level){return level.getGameRules().getBoolean(aggressive);}

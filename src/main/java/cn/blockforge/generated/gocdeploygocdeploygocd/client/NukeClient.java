@@ -1,7 +1,8 @@
 package cn.blockforge.generated.gocdeploygocdeploygocd.client;
 
 
-import net.neoforged.fml.common.EventBusSubscriber;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
+
+import net.minecraft.resources.ResourceLocation;import net.neoforged.fml.common.EventBusSubscriber;import cn.blockforge.generated.gocdeploygocdeploygocd.GeneratedMod;
 import cn.blockforge.generated.gocdeploygocdeploygocd.NukeMenu;
 import cn.blockforge.generated.gocdeploygocdeploygocd.NukeNetwork;
 import cn.blockforge.generated.gocdeploygocdeploygocd.NukeRegistry;
@@ -17,7 +18,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 public final class NukeClient {
     @SubscribeEvent public static void setup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            MenuScreens.register(NukeRegistry.NUKE_MENU.get(), NukeScreen::new);
+            // Menu registration moved to RegisterMenuScreensEvent
             NukeNetwork.clientReceiver = snapshot -> {
                 Minecraft minecraft = Minecraft.getInstance();
                 if (minecraft.player != null && minecraft.player.containerMenu instanceof NukeMenu menu

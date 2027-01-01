@@ -115,19 +115,19 @@ public final class RitualRenderer {
         double range = Math.min(RitualConfig.MAX_RENDER_DISTANCE.get(), mc.options.getEffectiveRenderDistance() * 16.0);
         boolean processed=false;
         for (var scene:RitualClient.SCENES.values()) {
-            if (scene.age(event.getPartialTick().getGameTimeDeltaPartialTick(false).getGameTimeDeltaPartialTick(false))<RitualTimeline.IMPACT_TICK) continue;
+            if (scene.age(event.getPartialTick().getGameTimeDeltaPartialTick(false))<RitualTimeline.IMPACT_TICK) continue;
             if (!worldBuffersFlushed) {
                 mc.renderBuffers().bufferSource().endBatch();
                 worldBuffersFlushed=true;
             }
-            processed=RestEffects.background(BUFFERS,pose,event.getCamera(),event.getPartialTick().getGameTimeDeltaPartialTick(false).getGameTimeDeltaPartialTick(false),range);
+            processed=RestEffects.background(BUFFERS,pose,event.getCamera(),event.getPartialTick().getGameTimeDeltaPartialTick(false),range);
             break;
         }
         for (RitualClient.Visual visual : RitualClient.SCENES.values()) {
             double distance = Math.sqrt(visual.sceneDistanceSquared(camera));
             boolean cinematic = RitualCameraClient.watching(visual.id);
             if ((!cinematic && distance > range) || !event.getFrustum().isVisible(visual.bounds)) continue;
-            float sceneAge = visual.sceneAge(event.getPartialTick().getGameTimeDeltaPartialTick(false).getGameTimeDeltaPartialTick(false));
+            float sceneAge = visual.sceneAge(event.getPartialTick().getGameTimeDeltaPartialTick(false));
             if (sceneAge < 0 || sceneAge >= RitualSequence.TOTAL_TICKS) continue;
             // 保留文字等剩余批次的单次提交，但不再用提前 endBatch 代替世界渲染完成。
             // 箱子与告示牌先画，法阵仅混合颜色；已有世界深度仍负责前方物体的正常遮挡。
@@ -223,7 +223,7 @@ public final class RitualRenderer {
             }
         }
         if(processed) RitualRefraction.finishFracture(BUFFERS);
-        if(!processed && !ScarCover.blocksWorld() && ScarView.visible()) ScarView.draw(BUFFERS,pose,camera,event.getPartialTick().getGameTimeDeltaPartialTick(false).getGameTimeDeltaPartialTick(false));
+        if(!processed && !ScarCover.blocksWorld() && ScarView.visible()) ScarView.draw(BUFFERS,pose,camera,event.getPartialTick().getGameTimeDeltaPartialTick(false));
     }
 
     private static void drawLuminousSeals(PoseStack pose, RitualClient.Visual visual, float age,

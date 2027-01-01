@@ -63,19 +63,19 @@ public final class NukeScreen extends AbstractContainerScreen<NukeMenu> {
         NukeNetwork.Snapshot snapshot = menu.clientSnapshot;
         if (snapshot.draft() != null) {
             input.setValue(snapshot.draft());
-            input.moveCursorToEnd();
+            input.moveCursorToEnd(true);
         }
         rewrap();
         scroll = 0;
     }
     @Override protected void containerTick() {
-        input.tick();
+        
         if (inputCooldown > 0) inputCooldown--;
         consumeSnapshot();
     }
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         consumeSnapshot();
-        renderBackground(graphics);
+        renderBackground(graphics, 0, 0, 0);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
     private void text(GuiGraphics graphics, String text, int x, int y, int color) {
@@ -147,7 +147,7 @@ public final class NukeScreen extends AbstractContainerScreen<NukeMenu> {
         return true;
     }
     @Override public boolean charTyped(char character, int modifiers) { return input.charTyped(character, modifiers); }
-    @Override public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         scroll = Math.max(0, Math.min(Math.max(0, totalRows - visibleRows()), scroll + (delta > 0 ? 3 : -3)));
         return true;
     }
