@@ -244,7 +244,6 @@ public final class ScarData extends SavedData {
             RitualNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new ScarSync(l.dimension().location(),list));
         }
     }
-    @SubscribeEvent(priority=net.neoforged.bus.api.EventPriority.LOWEST)
     public static void joined(PlayerEvent event){
         if((event instanceof net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent ||
             event instanceof net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent ||
