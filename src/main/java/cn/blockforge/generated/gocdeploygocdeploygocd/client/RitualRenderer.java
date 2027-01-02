@@ -52,7 +52,7 @@ public final class RitualRenderer {
     }
 
     @SubscribeEvent
-    public static void resetFrame(RenderFrameEvent event) {
+    public static void resetFrame(RenderFrameEvent.Pre event) {
         // renderTick 是游戏刻而非渲染帧；同一游戏刻的下一帧也不能复用旧相机。
         WORLD_FRAME.clear();
         if (true) {
