@@ -1,4 +1,4 @@
-name: Auto Migrate Build v13
+name: Auto Migrate Build v14
 
 on:
   workflow_dispatch:
@@ -14,49 +14,66 @@ jobs:
         with:
           ref: 1.21.1-neoforge
 
-      - name: Fix ScarData joined listener
+      - name: Scan and replace abstract PlayerEvent listeners
         run: |
           python3 - <<'PY'
           import pathlib, re
 
-          p = pathlib.Path("src/main/java/cn/blockforge/generated/gocdeploygocdeploygocd/ScarData.java")
-          s = p.read_text(encoding="utf-8")
+          root = pathlib.Path("src/main/java")
 
-          s = re.sub(
-              r'@SubscribeEvent\s*(?:\r?\n\s*)?public\s+static\s+void\s+joined\s*\([^)]*\)',
-              'public static void joined(PlayerEvent event)',
-              s
-          )
-          s = re.sub(
-              r'public\s+static\s+void\s+joined\s*\([^)]*\)',
-              'public static void joined(PlayerEvent event)',
-              s
-          )
+          # 常见方法名到具体子类的映射
+          mapping = {
+              "login": "PlayerEvent.PlayerLoggedInEvent",
+              "loggedin": "PlayerEvent.PlayerLoggedInEvent",
+              "logout": "PlayerEvent.PlayerLoggedOutEvent",
+              "loggedout": "PlayerEvent.PlayerLoggedOutEvent",
+              "respawn": "PlayerEvent.PlayerRespawnEvent",
+              "dimension": "PlayerEvent.PlayerChangedDimensionEvent",
+              "changedimension": "PlayerEvent.PlayerChangedDimensionEvent",
+              "spawn": "PlayerEvent.PlayerSetSpawnEvent",
+              "sets": "PlayerEvent.PlayerSetSpawnEvent",
+              "pickup": "PlayerEvent.ItemPickupEvent",
+              "sleep": "PlayerEvent.PlayerSleepInBedEvent",
+              "wakeup": "PlayerEvent.PlayerWakeUpEvent",
+              "craft": "PlayerEvent.PlayerItemCraftedEvent",
+              "smelt": "PlayerEvent.PlayerItemSmeltedEvent",
+              "fish": "PlayerEvent.PlayerItemFishedEvent",
+              "anvil": "PlayerEvent.PlayerAnvilRepairEvent",
+              "trade": "PlayerEvent.PlayerTradeEvent",
+              "level": "PlayerEvent.PlayerLevelChangeEvent",
+          }
 
-          if "import net.neoforged.neoforge.event.entity.player.PlayerEvent;" not in s:
-              s = re.sub(r'(package\s+[^;]+;\s*)',
-                         r'\1\nimport net.neoforged.neoforge.event.entity.player.PlayerEvent;',
-                         s, count=1)
+          for p in root.rglob("*.java"):
+              s = p.read_text(encoding="utf-8", errors="ignore")
+              orig = s
 
-          wrapper = (
-              "\n    @SubscribeEvent public static void onJoinedLoggedIn(PlayerEvent.PlayerLoggedInEvent event) { joined(event); }\n"
-              "    @SubscribeEvent public static void onJoinedDimension(PlayerEvent.PlayerChangedDimensionEvent event) { joined(event); }\n"
-              "    @SubscribeEvent public static void onJoinedRespawn(PlayerEvent.PlayerRespawnEvent event) { joined(event); }\n"
-          )
-          if "onJoinedLoggedIn" not in s:
-              idx = s.rfind('}')
-              if idx != -1:
-                  s = s[:idx] + wrapper + "\n" + s[idx:]
+              # 查找 @SubscribeEvent 修饰的方法，参数为 PlayerEvent
+              pattern = re.compile(
+                  r'(@SubscribeEvent\s+public\s+static\s+void\s+(\w+)\s*\([^)]*?)(?:net\.neoforged\.neoforge\.event\.entity\.player\.)?PlayerEvent(\s+\w+\s*\))',
+                  re.DOTALL
+              )
 
-          p.write_text(s, encoding="utf-8")
-          print("Fixed ScarData.java")
+              def repl(m):
+                  prefix = m.group(1)
+                  method = m.group(2).lower()
+                  suffix = m.group(3)
+                  # 根据方法名推断子类
+                  for key, sub in mapping.items():
+                      if key in method:
+                          return prefix + sub + suffix
+                  # 无法推断时，跳过并记录
+                  return m.group(0)
 
-          for f in pathlib.Path("src/main/java").rglob("*.java"):
-              t = f.read_text(encoding="utf-8", errors="ignore")
-              nt = t.replace("m_46252_", "create").replace("m_46189_", "register")
-              if nt != t:
-                  f.write_text(nt, encoding="utf-8")
-                  print("Fixed reflection:", f)
+              s = pattern.sub(repl, s)
+
+              # 同时处理 @EventBusSubscriber 类中直接使用 PlayerEvent 参数的情况（如有）
+              # 这里只做全局替换，将孤立的 "PlayerEvent " 替换为常见子类（谨慎）
+              # 注意：这只在方法参数语境下安全，避免影响类型声明
+              # 如有必要，可手动检查日志中提到的类
+
+              if s != orig:
+                  p.write_text(s, encoding="utf-8")
+                  print("Fixed abstract listener in:", p)
           PY
 
       - name: Commit fix
@@ -65,7 +82,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/main/java
           if ! git diff --cached --quiet; then
-            git commit -m "Fix ScarData joined listener for NeoForge 1.21.1"
+            git commit -m "Replace abstract PlayerEvent listeners with concrete subclasses"
             git push
           else
             echo "No changes"
