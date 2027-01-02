@@ -84,7 +84,7 @@ public final class RitualCameraClient {
         if (active()) mc.player.setDeltaMovement(Vec3.ZERO);
     }
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void render(RenderFrameEvent event) {
+    public static void render(RenderFrameEvent.Pre event) {
         if (!active()) return;
         Minecraft mc = Minecraft.getInstance();
         if (anchor == null) {
