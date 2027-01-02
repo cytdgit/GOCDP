@@ -70,7 +70,13 @@ public final class ScarIsolation {
     @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent e){
         if(e.getEntity() instanceof ServerPlayer p)restore(p,false);
     }
-    @SubscribeEvent public static void interaction(PlayerInteractEvent e){
+    public static void interaction(PlayerInteractEvent e){
         if(e.getEntity() instanceof ServerPlayer p && p.getPersistentData().contains(KEY)) { if (e instanceof net.neoforged.bus.api.ICancellableEvent ce) ce.setCanceled(true); }
     }
+    @SubscribeEvent public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock e){ interaction(e); }
+    @SubscribeEvent public static void onRightClickItem(PlayerInteractEvent.RightClickItem e){ interaction(e); }
+    @SubscribeEvent public static void onRightClickEmpty(PlayerInteractEvent.RightClickEmpty e){ interaction(e); }
+    @SubscribeEvent public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock e){ interaction(e); }
+    @SubscribeEvent public static void onLeftClickEmpty(PlayerInteractEvent.LeftClickEmpty e){ interaction(e); }
+    @SubscribeEvent public static void onEntityInteract(PlayerInteractEvent.EntityInteract e){ interaction(e); }
 }
