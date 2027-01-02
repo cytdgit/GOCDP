@@ -66,7 +66,7 @@ public final class ScarCover {
             m.setScreen(new RitualCameraInventoryScreen());
         }
     }
-    @SubscribeEvent public static void tick(ClientTickEvent e){
+    @SubscribeEvent public static void tick(ClientTickEvent.Post e){
         if(ScarView.changedWorld()){ScarView.clear();return;}
         if(!painting()||Minecraft.getInstance().isPaused())return;
         StarSea.tick(draining,exit);
