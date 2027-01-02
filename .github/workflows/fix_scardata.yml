@@ -1,0 +1,99 @@
+name: Fix ScarData Now
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1.21.1-neoforge
+
+      - name: Fix ScarData.java
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+
+          p = pathlib.Path("src/main/java/cn/blockforge/generated/gocdeploygocdeploygocd/ScarData.java")
+          s = p.read_text(encoding="utf-8")
+
+          # 1. 删掉 joined 方法前面的 @SubscribeEvent
+          s = re.sub(r'@SubscribeEvent\s*(?:\r?\n\s*)*(?=public\s+static\s+void\s+joined\b)', '', s)
+          s = re.sub(r'@SubscribeEvent\s+public\s+static\s+void\s+joined\b', 'public static void joined', s)
+
+          # 2. 把 joined 参数统一改回 PlayerEvent
+          s = re.sub(r'public\s+static\s+void\s+joined\s*\([^)]*\)', 'public static void joined(PlayerEvent event)', s)
+
+          # 3. 如果还有别的 @SubscribeEvent 方法参数直接是 PlayerEvent，改成具体子类
+          s = re.sub(
+              r'(@SubscribeEvent\s+public\s+static\s+void\s+\w+\s*\(\s*(?:net\.neoforged\.neoforge\.event\.entity\.player\.)?PlayerEvent)(\s+\w+\s*\))',
+              r'\1.PlayerLoggedInEvent\2',
+              s
+          )
+
+          # 4. 确保导入 PlayerEvent
+          if "import net.neoforged.neoforge.event.entity.player.PlayerEvent;" not in s:
+              s = re.sub(r'(package\s+[^;]+;\s*)', r'\1\nimport net.neoforged.neoforge.event.entity.player.PlayerEvent;', s, count=1)
+
+          # 5. 补上三个具体事件监听入口
+          if "onJoinedLoggedIn" not in s:
+              wrappers = """
+    @SubscribeEvent public static void onJoinedLoggedIn(PlayerEvent.PlayerLoggedInEvent event) { joined(event); }
+    @SubscribeEvent public static void onJoinedDimension(PlayerEvent.PlayerChangedDimensionEvent event) { joined(event); }
+    @SubscribeEvent public static void onJoinedRespawn(PlayerEvent.PlayerRespawnEvent event) { joined(event); }
+"""
+              idx = s.rfind('}')
+              if idx != -1:
+                  s = s[:idx] + wrappers + "\n" + s[idx:]
+
+          p.write_text(s, encoding="utf-8")
+          print("ScarData fixed")
+
+          # 顺手再兜底一次旧反射名
+          for f in pathlib.Path("src/main/java").rglob("*.java"):
+              t = f.read_text(encoding="utf-8", errors="ignore")
+              nt = t.replace("m_46252_", "create").replace("m_46189_", "register")
+              if nt != t:
+                  f.write_text(nt, encoding="utf-8")
+                  print("Fixed reflection:", f)
+          PY
+
+      - name: Commit fixed code
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/main/java
+          if ! git diff --cached --quiet; then
+            git commit -m "Fix ScarData PlayerEvent listener"
+            git push
+          else
+            echo "No changes"
+          fi
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build JAR
+        run: |
+          gradle wrapper --gradle-version 8.10.2
+          chmod +x gradlew
+          ./gradlew assemble --no-daemon --stacktrace
+
+      - name: Upload JAR
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gocdp-fixed-jar
+          path: build/libs/*.jar
+          if-no-files-found: ignore
