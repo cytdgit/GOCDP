@@ -101,7 +101,7 @@ public final class ScarCover {
         if(painting()||ScarView.obscured()){paint(e.getGuiGraphics());drawn=true;}
     }
     @SubscribeEvent(priority=EventPriority.HIGHEST)
-    public static void frame(RenderFrameEvent e){
+    public static void frame(RenderFrameEvent.Pre e){
         var m=Minecraft.getInstance();
         if(true){
             drawn=false;
