@@ -22,25 +22,17 @@ jobs:
           p = pathlib.Path("src/main/java/cn/blockforge/generated/gocdeploygocdeploygocd/ScarData.java")
           s = p.read_text(encoding="utf-8")
 
-          # 1. 删掉 joined 方法前面的 @SubscribeEvent
-          s = re.sub(r'@SubscribeEvent\s*(?:\r?\n\s*)*(?=public\s+static\s+void\s+joined\b)', '', s)
+          # 删掉 joined 方法前的 @SubscribeEvent
           s = re.sub(r'@SubscribeEvent\s+public\s+static\s+void\s+joined\b', 'public static void joined', s)
-
-          # 2. 把 joined 参数统一改回 PlayerEvent
+          # 统一 joined 参数为 PlayerEvent
           s = re.sub(r'public\s+static\s+void\s+joined\s*\([^)]*\)', 'public static void joined(PlayerEvent event)', s)
-
-          # 3. 如果还有别的 @SubscribeEvent 方法参数直接是 PlayerEvent，改成具体子类
+          # 其他 @SubscribeEvent 方法直接使用 PlayerEvent 的，改为具体子类
           s = re.sub(
               r'(@SubscribeEvent\s+public\s+static\s+void\s+\w+\s*\(\s*(?:net\.neoforged\.neoforge\.event\.entity\.player\.)?PlayerEvent)(\s+\w+\s*\))',
               r'\1.PlayerLoggedInEvent\2',
               s
           )
-
-          # 4. 确保导入 PlayerEvent
-          if "import net.neoforged.neoforge.event.entity.player.PlayerEvent;" not in s:
-              s = re.sub(r'(package\s+[^;]+;\s*)', r'\1\nimport net.neoforged.neoforge.event.entity.player.PlayerEvent;', s, count=1)
-
-          # 5. 补上三个具体事件监听入口
+          # 补上三个具体事件的监听入口
           if "onJoinedLoggedIn" not in s:
               wrappers = """
     @SubscribeEvent public static void onJoinedLoggedIn(PlayerEvent.PlayerLoggedInEvent event) { joined(event); }
@@ -53,14 +45,6 @@ jobs:
 
           p.write_text(s, encoding="utf-8")
           print("ScarData fixed")
-
-          # 顺手再兜底一次旧反射名
-          for f in pathlib.Path("src/main/java").rglob("*.java"):
-              t = f.read_text(encoding="utf-8", errors="ignore")
-              nt = t.replace("m_46252_", "create").replace("m_46189_", "register")
-              if nt != t:
-                  f.write_text(nt, encoding="utf-8")
-                  print("Fixed reflection:", f)
           PY
 
       - name: Commit fixed code
